@@ -1,0 +1,30 @@
+{
+  "_note": "FICTIONAL test data for automated tests only.",
+  "types": [
+    {
+      "code": "T3",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "study": false,
+      "balcony": true,
+      "areaSqft": 1180,
+      "areaSqm": 109.6,
+      "status": "developer-confirmed",
+      "source": "fictional",
+      "plan": null,
+      "geometry": "geometry/T3.json"
+    },
+    {
+      "code": "T4",
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "study": false,
+      "balcony": true,
+      "areaSqft": 1300,
+      "areaSqm": 120.8,
+      "status": "developer-confirmed",
+      "source": "fictional",
+      "plan": null
+    }
+  ]
+}

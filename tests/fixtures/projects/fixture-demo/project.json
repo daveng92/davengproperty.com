@@ -1,0 +1,160 @@
+{
+  "_note": "Wynwood Grand development data. Every fact carries a status. Only 'developer-confirmed' facts may appear on the released page; 'third-party' facts show with a 'to be confirmed' tag on review builds only; 'pending' facts are hidden. See docs/wynwood-grand/SOURCE_INVENTORY.md.",
+  "slug": "fixture-demo",
+  "name": "Fixture Demo (fictional)",
+  "type": "Executive Condominium",
+  "path": "/tests/out/fixture-demo/",
+  "canonical": "https://example.invalid/fixture-demo/",
+  "publish": false,
+  "showThirdPartyFacts": true,
+  "seo": {
+    "title": "TEST FIXTURE page",
+    "description": "Fictional development used only by automated tests.",
+    "ogImage": null
+  },
+  "hero": {
+    "eyebrow": "Executive Condominium \u00b7 Woodlands",
+    "headline": "See the layout before you step inside.",
+    "sub": "Official floor plans, unit-by-unit layouts and preview appointments for Wynwood Grand, with an independent agent who will walk you through EC eligibility and the numbers.",
+    "image": null,
+    "imageCredit": null
+  },
+  "preview": {
+    "status": "third-party",
+    "text": "Preview expected from 11 December 2026",
+    "sources": [
+      "propertyinsider.sg (reported 11-27 Dec 2026 e-application)",
+      "thelistingcolony.com",
+      "newlaunchescondo.sg"
+    ],
+    "note": "Not yet confirmed against developer materials. Some sites still say 1Q 2027."
+  },
+  "facts": [
+    {
+      "key": "developer",
+      "label": "Developer",
+      "value": "TEST City Developments Limited (CDL), through CDL Divine Pte Ltd",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "wynwood-grandec.sg"
+      ]
+    },
+    {
+      "key": "location",
+      "label": "Location",
+      "value": "TEST Woodlands Drive 17, District 25",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "propertyinsider.sg",
+        "allurehomes.sg"
+      ]
+    },
+    {
+      "key": "tenure",
+      "label": "Tenure",
+      "value": "TEST 99-year leasehold",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "propertyinsider.sg"
+      ]
+    },
+    {
+      "key": "type",
+      "label": "Type",
+      "value": "TEST Executive Condominium (EC)",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "URA land sale (EC site)"
+      ]
+    },
+    {
+      "key": "units",
+      "label": "Number of homes",
+      "value": "TEST About 430",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "CDL operational update Nov 2026 (as reported by wynwood-grandec.sg)"
+      ]
+    },
+    {
+      "key": "unitMix",
+      "label": "Unit types",
+      "value": "TEST 3-, 4- and 5-bedroom",
+      "status": "third-party",
+      "sources": [
+        "allurehomes.sg citing PropNex project ebook",
+        "wynwoodgrand-ec.com.sg"
+      ]
+    },
+    {
+      "key": "siteArea",
+      "label": "Site area",
+      "value": "TEST About 25,207 sq m",
+      "status": "third-party",
+      "sources": [
+        "propertyreviewsg.com quoting the URA tender",
+        "ec-wynwood-grand.com"
+      ],
+      "note": "Confirm against URA tender notice."
+    },
+    {
+      "key": "mrt",
+      "label": "Nearest MRT",
+      "value": "TEST Woodlands South (Thomson-East Coast Line)",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "propertyinsider.sg"
+      ],
+      "note": "Walking time not shown: sources differ (290 m to 460 m)."
+    },
+    {
+      "key": "top",
+      "label": "Expected TOP",
+      "value": null,
+      "status": "pending",
+      "sources": [
+        "edgeprop.sg estimates Q1 2030"
+      ],
+      "note": "Hide until developer confirms."
+    },
+    {
+      "key": "blocks",
+      "label": "Blocks",
+      "value": null,
+      "status": "pending",
+      "sources": [
+        "14 blocks of 8 storeys (allurehomes.sg, propertyguru)",
+        "5 blocks of 8 storeys (ec-wynwood-grand.com)"
+      ],
+      "note": "Sources conflict."
+    },
+    {
+      "key": "showflat",
+      "label": "Showflat",
+      "value": null,
+      "status": "pending",
+      "sources": [
+        "propertyinsider.sg: shared with Solano Grand at Sembawang Vista"
+      ],
+      "note": "Confirm address and opening hours."
+    }
+  ],
+  "sitePlan": null,
+  "facilities": null,
+  "location": {
+    "mapQuery": "Woodlands Drive 17, Singapore",
+    "mapEmbed": "https://www.google.com/maps?q=Woodlands+Drive+17,+Singapore&output=embed",
+    "nearby": []
+  },
+  "disclosures": {
+    "notDeveloper": "This is an independent agent's page. It is not the developer's official website. Information is compiled from public sources and developer materials and may change; always refer to the developer's official documents.",
+    "visualisation": "3D visualisation is for illustrative purposes only and is based on the available developer floor plan. Furniture, finishes, proportions and other visual details may differ from the actual property. Furniture shown is not included in the sale. Refer to official developer documents for confirmed specifications.",
+    "prices": "No prices are shown. Prices and availability are set by the developer at launch; ask for the latest official price list."
+  }
+}
