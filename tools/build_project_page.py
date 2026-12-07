@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""
+Builds a development page from its data files, using the shared template.
+
+  python3 tools/build_project_page.py wynwood-grand                 # review build (noindex, red banner)
+  python3 tools/build_project_page.py wynwood-grand --allow-draft-3d  # review build that also shows draft 3D models
+  python3 tools/build_project_page.py wynwood-grand --release       # release build: refuses to build if anything is unverified
+
+Reads shared/agent.json, projects/<slug>/project.json and unit-types.json.
+Writes <slug>/index.html (served by Cloudflare Pages at /<slug>/).
+
+Accuracy rules enforced here:
+  * facts: 'developer-confirmed' always shown; 'third-party' shown only on review builds (with a
+    "to be confirmed" tag) or if showThirdPartyFacts is true; 'pending' never shown.
+  * 3D: a unit's model is only offered if tools/validate_geometry.py says it is publishable
+    (status validated + every checklist item passed + no automatic errors).
+  * --release refuses to build while anything shown is unverified.
+All text is HTML-escaped; JSON embedded in the page is escaped against </script> injection.
+"""
+import json, os, sys, html, datetime, urllib.parse
+sys.path.insert(0, os.path.dirname(__file__))
+from validate_geometry import validate  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+E = lambda s: html.escape(str(s), quote=True)
+WA_ICON = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.34-.5.05-.97.24-3.28-.68-2.78-1.1-4.54-3.96-4.68-4.14-.13-.18-1.12-1.49-1.12-2.84 0-1.35.71-2.02.96-2.29.25-.27.55-.34.73-.34l.53.01c.17 0 .4-.06.62.48.24.56.8 1.94.87 2.08.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.34Z"/></svg>')
+
+
+def load(p):
+    with open(os.path.join(ROOT, p)) as f:
+        return json.load(f)
+
+
+def wa_link(agent, project_name, unit=None):
+    first = agent["name"].split()[0]
+    msg = f"Hi {first}, I am interested in {project_name}" + (f" (unit type {unit})" if unit else "") + " and would like to find out more."
+    return f"https://wa.me/{agent['whatsapp']}?text={urllib.parse.quote(msg)}"
+
+
+def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", out_root=None, allow_fixture=False):
+    agent = load("shared/agent.json")
+    proj = load(f"{projects_dir}/{slug}/project.json")
+    units = load(f"{projects_dir}/{slug}/unit-types.json").get("types", [])
+    url_base = "/" + projects_dir.strip("/") + "/" + slug
+    if release and (allow_fixture or projects_dir != "projects"):
+        print("RELEASE BLOCKED: test fixtures cannot be released"); return 1
+    problems = []
+    show_tp = (not release) or proj.get("showThirdPartyFacts", False)
+    if release and allow_draft_3d:
+        problems.append("--allow-draft-3d cannot be used for a release build")
+
+    # ---- facts ----
+    facts_html, any_tp = [], False
+    for f in proj.get("facts", []):
+        if not f.get("value") or f["status"] == "pending":
+            continue
+        if f["status"] == "third-party":
+            if not show_tp:
+                continue
+            any_tp = True
+            if release:
+                problems.append(f"fact '{f['label']}' is third-party, not developer-confirmed")
+        tag = ' <span class="tag-tbc" title="Reported by third parties; to be confirmed against developer materials">To be confirmed</span>' if f["status"] == "third-party" else ""
+        facts_html.append(f'<div class="nl-fact"><dt>{E(f["label"])}</dt><dd>{E(f["value"])}{tag}</dd></div>')
+    legend = ('<p class="nl-legend"><span class="tag-tbc">To be confirmed</span> Reported by property portals and news; '
+              'I am checking these against the developer\'s official materials.</p>') if any_tp else ""
+
+    # ---- preview ----
+    pv = proj.get("preview") or {}
+    if pv.get("text") and (pv.get("status") == "developer-confirmed" or (pv.get("status") == "third-party" and show_tp)):
+        if pv["status"] != "developer-confirmed" and release:
+            problems.append("preview date is not developer-confirmed")
+        tbc = ' <span class="tag-tbc">To be confirmed</span>' if pv["status"] != "developer-confirmed" else ""
+        preview = f'<p class="nl-preview"><b>{E(pv["text"])}</b>{tbc}</p>'
+    else:
+        preview = '<p class="nl-preview"><b>Preview dates to be announced.</b> Register to be told first.</p>'
+
+    # ---- unit types + 3D gate ----
+    types_out, chips_by_bed = [], {}
+    for u in units:
+        if u.get("status") != "developer-confirmed":
+            problems.append(f"unit type {u.get('code')} is not developer-confirmed") if release else None
+        t = {k: u.get(k) for k in ("code", "bedrooms", "bathrooms", "study", "balcony", "areaSqft", "areaSqm", "features", "source")}
+        t["plan"] = f"{url_base}/{u['plan']}" if u.get("plan") else None
+        t["planCredit"] = u.get("planCredit") or "Developer's floor plan. Not to scale."
+        t["model"], t["modelStatus"] = None, None
+        if u.get("geometry"):
+            gpath = os.path.join(ROOT, projects_dir, slug, u["geometry"])
+            geo = json.load(open(gpath))
+            res = validate(geo)
+            if res["publishable"]:
+                t["model"], t["modelStatus"] = f"{url_base}/{u['geometry']}", "validated"
+            elif (allow_draft_3d and not geo.get("fictional")) or (allow_fixture and geo.get("fictional")):
+                t["model"], t["modelStatus"] = f"{url_base}/{u['geometry']}", "draft"
+            print(f"  3D {u['code']}: status={res['status']} publishable={res['publishable']} errors={len(res['errors'])}")
+        types_out.append(t)
+        chips_by_bed.setdefault(u.get("bedrooms"), []).append(t)
+
+    if types_out:
+        groups = []
+        for bed in sorted(chips_by_bed, key=lambda b: (b is None, b)):
+            chips = "".join(
+                f'<button class="fp-chip" type="button" data-unit="{E(t["code"])}" aria-pressed="false"><b>Type {E(t["code"])}'
+                + ('<span class="fp-3d">3D</span>' if t["model"] else "") + '</b>'
+                + f'<span>{(format(int(t["areaSqft"]), ",") + " sq ft") if t.get("areaSqft") else ""}</span></button>' for t in chips_by_bed[bed])
+            groups.append(f'<div><p class="fp-gh">{E(bed)}-bedroom</p><div class="fp-chips">{chips}</div></div>')
+        floor = (f'<div class="fp"><div class="fp-side"><div class="fp-groups" role="group" aria-label="Unit types">{"".join(groups)}</div></div>'
+                 '<div class="fp-card" id="fp-card" aria-live="polite"></div></div>'
+                 '<dialog class="fp-zoom" id="fp-zoom" aria-label="Floor plan, enlarged"><button type="button" data-close>Close</button><img alt=""></dialog>')
+        intro = ("Pick a unit type to see the developer's official plan. Types marked 3D can also be explored as an "
+                 "interactive model, checked room by room against the official plan.") if any(t["model"] for t in types_out) else \
+                "Pick a unit type to see the developer's official plan, its size and its rooms."
+    else:
+        floor = ('<div class="fp-empty nl-reveal"><div><h3>Official floor plans are released with the preview</h3>'
+                 '<p>The developer publishes the unit types and floor plans at the preview. I will send them to you as soon as they are out, with a short note on how each layout lives.</p>'
+                 '<ul><li>The full set of official floor plans</li><li>Sizes for each unit type</li><li>My notes on how each layout works for different households</li></ul>'
+                 '<p style="font-size:13px">Selected layouts will also be added here as interactive 3D models, each one checked against the official plan before it goes up.</p></div>'
+                 f'<div class="nl-cta"><a class="btn btn-wa" data-wa data-intent-wa="floorplans" data-track="floor_plan_enquiry_click" href="{E(wa_link(agent, proj["name"]))}" target="_blank" rel="noopener">{WA_ICON}<span>Send me the floor plans</span></a>'
+                 '<a class="btn btn-ghost" href="#enquire" data-intent="floorplans" data-track="floor_plan_enquiry_click">Request by email</a></div></div>')
+        intro = "Floor plans, sizes and unit types are published by the developer at the preview."
+
+    unit_opts = "".join(f'<option value="{E(t["code"])}">Type {E(t["code"])} ({E(t["bedrooms"])}-bedroom)</option>' for t in types_out)
+
+    # ---- site plan (only official, with credit) ----
+    sp = proj.get("sitePlan")
+    site_plan = ""
+    if sp and sp.get("image") and sp.get("status") == "developer-confirmed":
+        site_plan = (f'<section class="nl-sec" id="site-plan"><div class="wrap nl-reveal"><p class="nl-kicker">Site plan &amp; facilities</p>'
+                     f'<h2 class="nl-h2">Site plan</h2><img src="{E(sp["image"])}" alt="{E(proj["name"])} site plan" loading="lazy" style="margin-top:28px;border-radius:12px">'
+                     f'<p class="fp-credit">{E(sp.get("credit", "Developer site plan."))}</p></div></section>')
+
+    # ---- hero image (only approved images, with credit) ----
+    hero = proj.get("hero", {})
+    hero_img = ""
+    if hero.get("image"):
+        credit = hero.get("imageCredit") or "Artist's impression"
+        hero_img = f'<img class="nl-hero-img" src="{E(hero["image"])}" alt="" fetchpriority="high"><span class="nl-hero-credit">{E(credit)}</span>'
+        if not hero.get("imageCredit"):
+            problems.append("hero image has no credit/approval note") if release else None
+
+    if release:
+        if not proj.get("publish"):
+            problems.append("project.json publish is false")
+        if agent.get("_toConfirm"):
+            problems.append("shared/agent.json still has items in _toConfirm")
+    if problems and release:
+        print("RELEASE BLOCKED:\n  - " + "\n  - ".join(problems))
+        return 1
+
+    # ---- data for page.js ----
+    data = {
+        "slug": slug, "name": proj["name"], "build": datetime.datetime.now().strftime("%Y%m%d%H%M"),
+        "agent": {k: agent[k] for k in ("name", "whatsapp", "phoneDisplay", "email")},
+        "lead": agent.get("leadForm", {}), "types": types_out,
+        "disclosures": proj.get("disclosures", {}), "review": not release,
+    }
+    data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    loc = next((f for f in proj.get("facts", []) if f["key"] == "location" and f.get("value") and (f["status"] == "developer-confirmed" or show_tp)), None)
+    jsonld = {"@context": "https://schema.org", "@type": "WebPage", "name": proj["seo"]["title"], "url": proj["canonical"],
+              "description": proj["seo"]["description"],
+              "about": {"@type": "ApartmentComplex", "name": proj["name"], **({"address": {"@type": "PostalAddress", "streetAddress": loc["value"].split(",")[0], "addressCountry": "SG"}} if loc else {})},
+              "author": {"@type": "RealEstateAgent", "name": agent["name"], "telephone": agent["phoneE164"], "url": agent["website"],
+                         "parentOrganization": {"@type": "Organization", "name": agent["agency"]}}}
+
+    agency_short = agent["agency"].replace(" Pte Ltd", "")
+    slots = {
+        "TITLE": E(proj["seo"]["title"]), "DESCRIPTION": E(proj["seo"]["description"]), "CANONICAL": E(proj["canonical"]),
+        "ROBOTS": "index,follow" if (release and proj.get("publish")) else "noindex,nofollow",
+        "OG_IMAGE": f'<meta property="og:image" content="{E(proj["seo"]["ogImage"])}">' if proj["seo"].get("ogImage") else "",
+        "BUILD": data["build"], "JSONLD": json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/"),
+        "REVIEW_BANNER": "" if release else '<div class="nl-review">REVIEW BUILD: not published. Items tagged "To be confirmed" must be verified before release.</div>',
+        "AGENT_NAME": E(agent["name"]), "AGENT_FIRST": E(agent["name"].split()[0]), "AGENCY": E(agent["agency"]), "AGENCY_SHORT": E(agency_short),
+        "CEA": E(agent["ceaRegistration"]), "LICENCE": E(agent["agencyLicence"]), "PHONE": E(agent["phoneDisplay"]),
+        "PHONE_E164": E(agent["phoneE164"]), "EMAIL": E(agent["email"]), "AGENT_PHOTO": E(agent["photo"]),
+        "WA_LINK": E(wa_link(agent, proj["name"])), "WA_ICON": WA_ICON,
+        "HERO_IMAGE": hero_img, "EYEBROW": E(hero.get("eyebrow", proj["type"])), "NAME": E(proj["name"]),
+        "HEADLINE": E(hero.get("headline", "")), "SUB": E(hero.get("sub", "")), "PREVIEW": preview,
+        "NOT_DEVELOPER": E(proj["disclosures"]["notDeveloper"]), "PRICES_NOTE": E(proj["disclosures"]["prices"]),
+        "VIS_NOTE": E(proj["disclosures"]["visualisation"]),
+        "FACTS": "".join(facts_html), "FACTS_LEGEND": legend, "FP_INTRO": E(intro), "FLOOR_PLANS": floor,
+        "UNIT_OPTIONS": unit_opts, "SITE_PLAN": site_plan,
+        "LOCATION_TITLE": E(f"{proj['name']} on the map"),
+        "LOCATION_INTRO": E("Woodlands Drive 17, near Woodlands South MRT station on the Thomson-East Coast Line. "
+                            "Ask me for walking routes, schools and amenities nearby." if loc else "Ask me about transport, schools and amenities nearby."),
+        "MAP_EMBED": E(proj["location"]["mapEmbed"]),
+        "MAP_LINK": E("https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(proj["location"]["mapQuery"])),
+        "UPDATED": datetime.date.today().strftime("%-d %B %Y"), "DATA": data_json,
+    }
+    tpl = open(os.path.join(ROOT, "shared/new-launch/template.html")).read()
+    for k, v in slots.items():
+        tpl = tpl.replace("{{" + k + "}}", v)
+    left = [p for p in tpl.split("{{")[1:] if "}}" in p]
+    if left:
+        print("unfilled slots:", [p.split("}}")[0] for p in left]); return 1
+    out_dir = os.path.join(ROOT, out_root or "", slug)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "index.html"), "w") as f:
+        f.write(tpl)
+    print(f"built {slug}/index.html ({'RELEASE' if release else 'review'}; {len(types_out)} unit types; "
+          f"{sum(1 for t in types_out if t['model'])} with 3D; third-party facts shown: {any_tp})")
+    if problems and not release:
+        print("  would block release:\n   - " + "\n   - ".join(problems))
+    return 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a:
+        print(__doc__); sys.exit(2)
+    opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    sys.exit(build(a[0], release="--release" in a, allow_draft_3d="--allow-draft-3d" in a,
+                   projects_dir=opt("--projects-dir", "projects"), out_root=opt("--out"), allow_fixture="--test-fixture" in a))

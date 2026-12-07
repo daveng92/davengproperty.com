@@ -1,0 +1,22 @@
+{
+  "_note": "Single source of agent and agency details for every development page and video. Edit here only.",
+  "name": "Dave Ng",
+  "ceaRegistration": "R069350A",
+  "agency": "Huttons Asia Pte Ltd",
+  "agencyLicence": "L3008899K",
+  "phoneDisplay": "+65 8370 5070",
+  "phoneE164": "+6583705070",
+  "whatsapp": "6583705070",
+  "email": "davengproperty@hotmail.com",
+  "website": "https://davengproperty.com",
+  "photo": "/images/agent-dave-ng.jpg",
+  "leadForm": {
+    "provider": "formsubmit",
+    "endpoint": "https://formsubmit.co/ajax/davengproperty@hotmail.com",
+    "_note": "Same email form service the existing davengproperty.com enquiry forms already use."
+  },
+  "_toConfirm": [
+    "Confirm +65 8370 5070 is the contact number registered with CEA (CEA rules require the registered number in adverts).",
+    "Confirm Huttons/CDL project marketing authorisation for Wynwood Grand before publishing."
+  ]
+}

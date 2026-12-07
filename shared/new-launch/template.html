@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="robots" content="{{ROBOTS}}">
+<link rel="canonical" href="{{CANONICAL}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:url" content="{{CANONICAL}}">
+{{OG_IMAGE}}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a101b">
+<script>/* reveal-on-scroll only when scripts run; if the page script fails, show everything after 3 s */document.documentElement.classList.add('js');setTimeout(function(){if(!window.__nl)document.querySelectorAll('.nl-reveal').forEach(function(e){e.classList.add('in')})},3000);</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap">
+<link rel="stylesheet" href="/shared/new-launch/page.css?v={{BUILD}}">
+<link rel="stylesheet" href="/shared/floor-plan-viewer/viewer.css?v={{BUILD}}">
+<script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body>
+{{REVIEW_BANNER}}
+<header class="nl-top">
+  <div class="wrap">
+    <a class="nl-brand" href="/" aria-label="Dave Ng Property home">
+      <span class="nl-brand-mark" aria-hidden="true">DN</span>
+      <span><span class="nl-brand-t">{{AGENT_NAME}}</span><span class="nl-brand-s">{{AGENCY_SHORT}} · CEA {{CEA}}</span></span>
+    </a>
+    <nav class="nl-top-links" aria-label="On this page">
+      <a class="nl-link" href="#overview">Overview</a>
+      <a class="nl-link" href="#floor-plans">Floor plans</a>
+      <a class="nl-link" href="#location">Location</a>
+      <a class="nl-link" href="#enquire">Enquire</a>
+      <a class="btn btn-wa btn-sm" data-wa data-track="whatsapp_click" data-where="header" href="{{WA_LINK}}" target="_blank" rel="noopener">{{WA_ICON}}<span>WhatsApp</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="nl-hero" aria-labelledby="nl-title">
+  {{HERO_IMAGE}}
+  <div class="wrap">
+    <p class="nl-eyebrow">{{EYEBROW}}</p>
+    <h1 class="nl-h1" id="nl-title">{{NAME}}</h1>
+    <p class="nl-lede">{{HEADLINE}}</p>
+    <p class="nl-sub">{{SUB}}</p>
+    {{PREVIEW}}
+    <div class="nl-cta">
+      <a class="btn btn-gold" href="#floor-plans" data-track="explore_floor_plans_click">Explore floor plans</a>
+      <a class="btn btn-line" href="#enquire" data-intent="showflat" data-track="showflat_click" data-where="hero">Book a showflat appointment</a>
+      <a class="btn btn-wa" data-wa data-track="whatsapp_click" data-where="hero" href="{{WA_LINK}}" target="_blank" rel="noopener">{{WA_ICON}}<span>WhatsApp enquiry</span></a>
+    </div>
+  </div>
+</section>
+<div class="nl-notice"><div class="wrap">{{NOT_DEVELOPER}}</div></div>
+
+<section class="nl-sec" id="overview" aria-labelledby="ov-h">
+  <div class="wrap nl-reveal">
+    <p class="nl-kicker">Development overview</p>
+    <h2 class="nl-h2" id="ov-h">{{NAME}} at a glance</h2>
+    <dl class="nl-facts">{{FACTS}}</dl>
+    {{FACTS_LEGEND}}
+  </div>
+</section>
+
+<section class="nl-sec alt" id="floor-plans" aria-labelledby="fp-h">
+  <div class="wrap">
+    <p class="nl-kicker">Floor plans</p>
+    <h2 class="nl-h2" id="fp-h">Find the layout that fits your family</h2>
+    <p class="nl-intro">{{FP_INTRO}}</p>
+    {{FLOOR_PLANS}}
+  </div>
+</section>
+
+{{SITE_PLAN}}
+
+<section class="nl-sec" id="location" aria-labelledby="loc-h">
+  <div class="wrap nl-reveal">
+    <p class="nl-kicker">Location</p>
+    <h2 class="nl-h2" id="loc-h">{{LOCATION_TITLE}}</h2>
+    <p class="nl-intro">{{LOCATION_INTRO}}</p>
+    <div class="nl-map" id="nl-map" data-src="{{MAP_EMBED}}">
+      <div class="nl-map-load">
+        <p>The map loads from Google Maps when you ask for it.</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-map-load>Show the map</button>
+        <a href="{{MAP_LINK}}" target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="nl-sec alt" id="enquire" aria-labelledby="enq-h">
+  <div class="wrap nl-enq">
+    <div class="nl-reveal">
+      <p class="nl-kicker">Preview &amp; enquiries</p>
+      <h2 class="nl-h2" id="enq-h">Plan your {{NAME}} visit</h2>
+      <p class="nl-intro">Tell me what you need and I will reply personally, usually the same day. No obligation.</p>
+      <div class="nl-intents" role="group" aria-label="What would you like?">
+        <button class="nl-intent" type="button" data-intent="showflat" aria-pressed="true">Book a showflat appointment</button>
+        <button class="nl-intent" type="button" data-intent="floorplans" aria-pressed="false">Latest floor plans</button>
+        <button class="nl-intent" type="button" data-intent="prices" aria-pressed="false">Latest price information</button>
+        <button class="nl-intent" type="button" data-intent="eligibility" aria-pressed="false">Check EC eligibility</button>
+        <button class="nl-intent" type="button" data-intent="agent" aria-pressed="false">Speak to me</button>
+      </div>
+      <p class="nl-intro" style="margin-top:22px">Prefer to chat? <a href="{{WA_LINK}}" data-wa data-track="whatsapp_click" data-where="enquire" target="_blank" rel="noopener">WhatsApp me at {{PHONE}}</a>.</p>
+    </div>
+    <form class="nl-form nl-reveal" id="nl-form" novalidate>
+      <div><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+      <div><label for="f-phone">Mobile number</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+65" required></div>
+      <div class="full"><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
+      <div><label for="f-intent">I would like</label>
+        <select id="f-intent" name="intent">
+          <option value="showflat">A showflat appointment</option>
+          <option value="floorplans">The latest floor plans</option>
+          <option value="prices">The latest price information</option>
+          <option value="eligibility">To check my EC eligibility</option>
+          <option value="agent">To speak to the agent</option>
+        </select></div>
+      <div><label for="f-unit">Unit type</label><select id="f-unit" name="unit"><option value="">Not sure yet</option>{{UNIT_OPTIONS}}</select></div>
+      <div class="full"><label for="f-msg">Message (optional)</label><textarea id="f-msg" name="message" placeholder="Preferred viewing date, household size, questions..."></textarea></div>
+      <label class="nl-consent full"><input type="checkbox" id="f-consent" required> <span>I agree that {{AGENT_NAME}} ({{AGENCY}}) may contact me about {{NAME}} by phone, WhatsApp or email. My details are used only for this enquiry.</span></label>
+      <div class="full"><button class="btn btn-dark" type="submit" style="width:100%">Send enquiry</button></div>
+      <p class="nl-form-msg full" id="nl-form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section class="nl-sec" id="agent" aria-labelledby="ag-h">
+  <div class="wrap nl-agent nl-reveal">
+    <div class="nl-agent-ph"><img src="{{AGENT_PHOTO}}" alt="{{AGENT_NAME}}, property agent" width="277" height="600" loading="lazy"></div>
+    <div>
+      <p class="nl-kicker">Your agent</p>
+      <h2 class="nl-h2" id="ag-h">{{AGENT_NAME}}</h2>
+      <p class="nl-intro">I help families compare layouts, check EC eligibility and plan the finances before they commit. Ask me anything about {{NAME}}.</p>
+      <dl>
+        <dt>CEA registration</dt><dd>{{CEA}}</dd>
+        <dt>Agency</dt><dd>{{AGENCY}}</dd>
+        <dt>Agency licence</dt><dd>{{LICENCE}}</dd>
+        <dt>Phone</dt><dd><a href="tel:{{PHONE_E164}}">{{PHONE}}</a></dd>
+        <dt>Email</dt><dd><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></dd>
+      </dl>
+      <div class="nl-cta"><a class="btn btn-wa" data-wa data-track="whatsapp_click" data-where="agent" href="{{WA_LINK}}" target="_blank" rel="noopener">{{WA_ICON}}<span>WhatsApp {{AGENT_FIRST}}</span></a><a class="btn btn-ghost" href="tel:{{PHONE_E164}}">Call {{PHONE}}</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="nl-foot">
+  <div class="wrap">
+    <p><strong>{{AGENT_NAME}}</strong> · Salesperson Registration Number {{CEA}} · <strong>{{AGENCY}}</strong> · Estate Agent Licence Number {{LICENCE}} · {{PHONE}}</p>
+    <p>{{NOT_DEVELOPER}}</p>
+    <p>{{PRICES_NOTE}}</p>
+    <p>{{VIS_NOTE}}</p>
+    <p>Last updated {{UPDATED}}. <a href="/">davengproperty.com</a></p>
+  </div>
+</footer>
+
+<div class="nl-bar">
+  <a class="btn btn-wa" data-wa data-track="whatsapp_click" data-where="sticky" href="{{WA_LINK}}" target="_blank" rel="noopener">{{WA_ICON}}<span>WhatsApp</span></a>
+  <a class="btn btn-dark" href="#enquire" data-intent="showflat" data-track="showflat_click" data-where="sticky">Book a viewing</a>
+</div>
+
+<script type="application/json" id="nl-data">{{DATA}}</script>
+<script type="module" src="/shared/new-launch/page.js?v={{BUILD}}"></script>
+</body>
+</html>

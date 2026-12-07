@@ -1,0 +1,18 @@
+{
+  "_note": "One entry per official unit type, copied from the developer's floor plan book. Leave empty until the official plans are in hand: nothing here is guessed. 'plan' is the official 2D plan image in floor-plans/ (only if we have the right to show it). 'geometry' is the traced 3D file in geometry/; it is only shown if tools/validate_geometry.py says it is publishable.",
+  "_example": {
+    "code": "A1",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "study": false,
+    "balcony": true,
+    "areaSqft": 0,
+    "areaSqm": 0,
+    "status": "developer-confirmed",
+    "source": "Developer floor plan book, page 0",
+    "plan": "floor-plans/A1.webp",
+    "geometry": "geometry/A1.json",
+    "features": []
+  },
+  "types": []
+}
