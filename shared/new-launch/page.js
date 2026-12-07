@@ -137,7 +137,7 @@ async function mount3d(t, body) {
   const stage = $('#fp-stage');
   try {
     const [{ mountViewer, webglAvailable }, geo] = await Promise.all([
-      import(`/shared/floor-plan-viewer/viewer.js?v=${D.build}`),
+      import(new URL(`../floor-plan-viewer/viewer.js?v=${D.build}`, import.meta.url).href),
       fetch(t.model).then(r => { if (!r.ok) throw new Error('model-missing'); return r.json(); }),
     ]);
     if (!webglAvailable()) throw new Error('webgl-unavailable');
