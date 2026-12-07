@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Viewer engine test harness (fictional layout)</title>
+<link rel="stylesheet" href="../shared/floor-plan-viewer/viewer.css">
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
+  #warn{position:fixed;top:0;left:0;right:0;z-index:5;background:#7a231b;color:#fff;font:600 12px/1.4 system-ui;padding:6px 10px;text-align:center}
+  #stage{position:fixed;inset:28px 0 0 0}
+</style>
+</head>
+<body>
+<div id="warn">TEST HARNESS: fictional layout for engine testing. Not a real property.</div>
+<div id="stage" class="fpv-stage"></div>
+<script type="module">
+  import { mountViewer } from '../shared/floor-plan-viewer/viewer.js';
+  const q = new URLSearchParams(location.search);
+  const src = q.get('src') || './fixtures/test-fixture-3br.json';
+  const geo = await (await fetch(src)).json();
+  window.viewer = await mountViewer(document.getElementById('stage'), geo, {
+    furnished: q.get('furnished') !== '0', walls: q.get('walls') || 'low', preserveDrawingBuffer: true,
+    onRoomSelect: r => { window.lastSelected = r ? r.id : null; },
+  });
+  window.viewerReady = true;
+</script>
+</body>
+</html>
