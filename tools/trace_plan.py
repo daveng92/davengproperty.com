@@ -33,7 +33,7 @@ def scale_bar(page):
     ticks = []
     for d in page.get_drawings():
         for it in d["items"]:
-            if it[0] == "l" and abs(it[1].x - it[2].x) < 0.01 and five[3] < max(it[1].y, it[2].y) < five[3] + 15:
+            if it[0] == "l" and abs(it[1].x - it[2].x) < 0.01 and five[3] < max(it[1].y, it[2].y) < five[3] + 15 and five[0] - 170 < it[1].x < five[2] + 2:
                 ticks.append(it[1].x)
     ticks = sorted(set(round(t, 2) for t in ticks))
     if len(ticks) < 2:
@@ -115,7 +115,9 @@ def overlay(pdf, page_no, walls_json, geometry_json, out_png):
     page = pm.open(pdf)[page_no - 1]
     w = json.load(open(walls_json)); S = w["pointsPerMetre"]; x0, y0 = w["originPt"]
     g = json.load(open(geometry_json)); Z = 6
-    clip = pm.Rect(x0 - 25, y0 - 35, x0 + 12.8 * S, y0 + 11.8 * S)
+    pts = [q for s_ in g.get("solids", []) for q in s_["polygon"]] + [q for r in g["rooms"] for q in r["polygon"]]
+    xmax = max([12.8] + [q[0] + 0.3 for q in pts]); ymax = max([11.8] + [q[1] + 0.3 for q in pts])
+    clip = pm.Rect(x0 - 25, y0 - 35, x0 + xmax * S, y0 + ymax * S)
     im = Image.open(io.BytesIO(page.get_pixmap(matrix=pm.Matrix(Z, Z), clip=clip, alpha=False).tobytes("png"))).convert("RGB")
     im = Image.blend(im, Image.new("RGB", im.size, "white"), 0.35)
     d = ImageDraw.Draw(im, "RGBA")
