@@ -1,0 +1,5 @@
+/* Site model labels */
+.fpv-label.site-stack{padding:1px 5px;font-size:10px;background:rgba(255,255,255,.9)}
+.fpv-label.site-block{background:#0a101b;color:#e6be5a;font-size:10.5px}
+.fpv-label.site-stack.is-on{background:#d4a437;color:#0a101b}
+.fpv-label.site-block.is-on{box-shadow:0 0 0 2px #d4a437}

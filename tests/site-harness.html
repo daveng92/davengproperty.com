@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Site model test harness</title>
+<link rel="stylesheet" href="../shared/floor-plan-viewer/viewer.css"><link rel="stylesheet" href="../shared/site-viewer/site.css">
+<style>html,body{margin:0;height:100%}body.sky{background:linear-gradient(#bfd6ea 0%,#e9eef2 55%,#f4efe6 100%)}#stage{position:fixed;inset:0}</style></head>
+<body>
+<script>if (location.search.includes('sky')) document.body.className = 'sky';</script><div id="stage" class="fpv-stage"></div>
+<script type="module">
+  import { mountSite } from '../shared/site-viewer/site.js';
+  const q = new URLSearchParams(location.search);
+  const base = '../projects/' + (q.get('p') || 'wynwood-grand') + '/site/';
+  const site = await (await fetch(base + 'site.json')).json();
+  window.site = await mountSite(document.getElementById('stage'), site, { base, month: +(q.get('m') ?? 2), minutes: +(q.get('t') ?? 900), preserveDrawingBuffer: true, hideLabels: q.has('nolabels'), pixelRatio: 1 });
+  window.siteReady = true;
+</script></body></html>

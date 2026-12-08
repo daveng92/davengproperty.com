@@ -276,9 +276,23 @@ export async function mountViewer(container, geo, opts = {}) {
     const v = THREE.MathUtils.degToRad(camera.fov) / 2, h = Math.atan(Math.tan(v) * aspect());
     return (r / Math.sin(Math.min(v, h))) * margin;
   }
+  // distance at which the model's box (footprint x lower walls) just fits when seen from this angle:
+  // tighter than the sphere for the angled view, so large layouts are not shown tiny
+  function boxFit(az, el, margin = 1.0) {
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(right).normalize();
+    const v = THREE.MathUtils.degToRad(camera.fov) / 2, tv = Math.tan(v), th = tv * aspect();
+    const hw = (bb[2] - bb[0]) / 2 + 0.3, hd = (bb[3] - bb[1]) / 2 + 0.3, hy = H * 0.5;
+    let d = 0;
+    for (const x of [-hw, hw]) for (const z of [-hd, hd]) for (const y of [0, hy]) {
+      const p = new THREE.Vector3(x, y, z), depth = p.dot(dir);
+      d = Math.max(d, depth + Math.abs(p.dot(right)) / th, depth + Math.abs(p.dot(up)) / tv);
+    }
+    return Math.min(d * 1.06 * margin, fitDistance(radius, margin));
+  }
   function isoPose() {
     const az = THREE.MathUtils.degToRad(cam.azimuthDeg ?? 35), el = THREE.MathUtils.degToRad(cam.elevationDeg ?? 52);
-    const fit = fitDistance(radius, cam.distanceFactor ?? 1.0);
+    const fit = boxFit(az, el, cam.distanceFactor ?? 1.0);
     return new THREE.Vector3(Math.sin(az) * Math.cos(el) * fit, Math.sin(el) * fit, Math.cos(az) * Math.cos(el) * fit);
   }
   function topPose() {
