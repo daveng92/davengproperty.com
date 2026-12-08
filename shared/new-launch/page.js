@@ -126,6 +126,7 @@ async function mount3d(t, body) {
         <button class="fp-tool" type="button" data-cam="iso" aria-pressed="true">Dollhouse</button>
         <button class="fp-tool" type="button" data-cam="top" aria-pressed="false">Top-down</button>
         <button class="fp-tool" type="button" data-act="reset">Reset</button>
+        <button class="fp-tool" type="button" data-act="names" aria-pressed="false">Room names</button>
         <button class="fp-tool" type="button" data-act="furn" aria-pressed="true">Furnished</button>
         <button class="fp-tool" type="button" data-act="walls" aria-pressed="false">Full-height walls</button>
         <button class="fp-tool" type="button" data-act="fs">Full screen</button>
@@ -147,7 +148,7 @@ async function mount3d(t, body) {
         </div>
       </div>
       <p class="fp-room" id="fp-room" aria-live="polite"></p>
-      <p class="fp-hint" id="fp-hint">Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to move. Tap a room to select it. Press <b>Walk through</b> to explore at eye level.</p>
+      <p class="fp-hint" id="fp-hint">Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to move. Point at (or tap) a room to see its name, or press <b>Room names</b> to show them all. Press <b>Walk through</b> to explore at eye level.</p>
     </div>
     <p class="fp-disc">${esc(D.disclosures.visualisation || '')}</p>
     <p class="fp-credit">Compare with the <button type="button" class="fp-tool" style="min-height:30px" data-view-plan>official plan</button>.</p>`;
@@ -192,6 +193,7 @@ document.addEventListener('click', e => {
   }
   if (b.dataset.cam) { v.setMode(b.dataset.cam); $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); syncWalk(); }
   if (b.dataset.act === 'reset') { v.reset(); $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cam === 'iso'))); syncWalk(); }
+  if (b.dataset.act === 'names') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); v.showAllLabels(on); }
   if (b.dataset.act === 'furn') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); v.setFurnished(on); }
   if (b.dataset.act === 'walls') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); v.setWalls(on ? 'full' : 'low'); }
   if (b.dataset.act === 'fs') {
@@ -201,6 +203,13 @@ document.addEventListener('click', e => {
     else if (w.webkitRequestFullscreen) w.webkitRequestFullscreen();
   }
 });
+
+/* ---------- full screen: re-frame the model to the new size ---------- */
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => setTimeout(() => {
+  const v = state.viewer; if (!v || (v.walk && v.walk.on)) return;
+  const cam = ($$('[data-cam]').find(x => x.getAttribute('aria-pressed') === 'true') || {}).dataset;
+  v.setMode(cam && cam.cam === 'top' ? 'top' : 'iso');
+}, 120)));
 
 /* ---------- walk-through controls ---------- */
 function syncWalk() {
@@ -212,7 +221,7 @@ function syncWalk() {
   else if (v && !$$('[data-cam]').some(x => x.getAttribute('aria-pressed') === 'true')) $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cam === 'iso')));
   const h = $('#fp-hint');
   if (h) h.innerHTML = on ? 'Drag to look around. Tap the floor to walk there, or hold the arrows (keyboard: arrow keys or W A S D). Use <b>Go to…</b> to jump to a room.'
-    : 'Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to move. Tap a room to select it. Press <b>Walk through</b> to explore at eye level.';
+    : 'Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to move. Point at (or tap) a room to see its name, or press <b>Room names</b> to show them all. Press <b>Walk through</b> to explore at eye level.';
   const go = $('#fp-walk-go'); if (go) go.value = '';
 }
 document.addEventListener('click', e => {
@@ -334,7 +343,7 @@ function stackPanel(s) {
     <p class="st-sub">Units #01-${esc(s.stack)} to #0${N}-${esc(s.stack)}${s.type === '5P1' && s.stack === '01' ? ' (5P1 from #03)' : ''}</p>
     <dl class="st-kv"><dt>Unit type</dt><dd>${esc(s.type)}${t.name ? ' · ' + esc(t.name) : ''}${t.areaSqft ? ' · ' + esc(Number(t.areaSqft).toLocaleString('en-SG')) + ' sq ft' : ''}</dd>
       <dt>Outer walls face</dt><dd><div class="st-dir">${dir}</div></dd></dl>
-    <p class="fp-gh" style="margin-top:14px">Sun on each floor, 21 ${MONTHS[mo]}</p>
+    <p class="fp-gh" style="margin-top:14px">Sun on each floor in ${MONTHS[mo]}</p>
     <div class="st-axis" style="margin-left:52px;margin-right:78px"><span>7am</span><span>10am</span><span>1pm</span><span>4pm</span><span>7pm</span></div>
     <table class="st-bylevel" aria-label="Direct sun on the outer walls of stack ${esc(s.stack)} on each storey through the day"><thead class="sr-only"><tr><th>Storey</th><th>Day</th><th>Morning</th><th>Afternoon</th></tr></thead><tbody>${levels.join('')}</tbody></table>
     <div class="st-key"><span><i style="background:#2f7fd0"></i>morning sun (east)</span><span><i style="background:#e88c10"></i>afternoon sun (west)</span><span><i style="background:#e6e9ee"></i>shade</span><span>black line = time chosen</span></div>
@@ -360,13 +369,13 @@ function setTimeUI() {
   const sp = site.v.setSun(m, t);
   $('#st-time-l').textContent = clock(t);
   const cw = COMPASS_WORD[COMPASS[Math.round(sp.az / 45) % 8]];
-  $('#st-sunpos').innerHTML = sp.alt > 0 ? `<b class="${t < 780 ? 'am' : 'pm'}">${t < 780 ? 'Morning' : 'Afternoon'} sun from the ${cw}</b>, ${Math.round(sp.alt)}° above the horizon (21 ${MONTHS[m]}). East-facing walls get the morning sun, west-facing walls the afternoon sun.` : 'Sun below the horizon';
+  $('#st-sunpos').innerHTML = sp.alt > 0 ? `<b class="${t < 780 ? 'am' : 'pm'}">${t < 780 ? 'Morning' : 'Afternoon'} sun from the ${cw}</b>, ${Math.round(sp.alt)}° above the horizon (${MONTHS[m]}). East-facing walls get the morning sun, west-facing walls the afternoon sun.` : 'Sun below the horizon';
   const sel = site.v.state.selected;
   if (sel && $('#st-panel .st-bylevel')) {
     const S = site.sun.stacks[sel];
     $$('#st-panel .st-bylevel tr[data-st-floor]').forEach(tr => { const f = tr.dataset.stFloor, hh = sunHours([S.floors[f][m]]);
       tr.querySelector('td.bar').innerHTML = timeline(S.floors[f][m], t); const tds = tr.querySelectorAll('td'); tds[1].textContent = hh.am.toFixed(1) + 'h'; tds[2].textContent = hh.pm.toFixed(1) + 'h'; });
-    const gh = $('#st-panel .fp-gh'); if (gh) gh.textContent = `Sun on each floor, 21 ${MONTHS[m]}`;
+    const gh = $('#st-panel .fp-gh'); if (gh) gh.textContent = `Sun on each floor in ${MONTHS[m]}`;
     drawHeat($('#st-heat'), S.floors[site.floor]);
   }
 }
@@ -378,7 +387,7 @@ async function mountSiteModel() {
       import(new URL(`../site-viewer/site.js?v=${D.build}`, import.meta.url).href),
       fetch(D.site.base + 'site.json').then(r => r.json()), fetch(D.site.base + 'sun.json').then(r => r.json())]);
     site.data = data; site.sun = sun;
-    const now = new Date(); $('#st-month').innerHTML = MONTHS.map((m, i) => `<option value="${i}"${i === now.getMonth() ? ' selected' : ''}>21 ${m}</option>`).join('');
+    const now = new Date(); $('#st-month').innerHTML = MONTHS.map((m, i) => `<option value="${i}"${i === now.getMonth() ? ' selected' : ''}>${m}</option>`).join('');
     stage.innerHTML = '';
     site.v = await mountSite(stage, data, { base: D.site.base, month: now.getMonth(), minutes: +$('#st-time').value,
       onSelect(s, fromUser) {
@@ -397,7 +406,7 @@ if (D.site && $('#st-stage')) {
     const io2 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io2.disconnect(); mountSiteModel(); } }, { rootMargin: '300px 0px' });
     io2.observe($('#st-stage'));
   } else mountSiteModel();
-  $('#st-month').innerHTML = MONTHS.map((m, i) => `<option value="${i}">21 ${m}</option>`).join('');
+  $('#st-month').innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
   $('#st-month').addEventListener('change', setTimeUI);
   $('#st-time').addEventListener('input', () => { setTimeUI(); });
   $('#st-play').addEventListener('click', e => {

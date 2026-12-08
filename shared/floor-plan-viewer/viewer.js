@@ -244,7 +244,8 @@ export async function mountViewer(container, geo, opts = {}) {
 
   /* ---------- labels (HTML overlay, cheap and crisp) ---------- */
   const labelLayer = document.createElement('div');
-  labelLayer.className = 'fpv-labels';
+  // room names: by default only the room under the pointer (or the selected room) is named, so names never cover the layout
+  labelLayer.className = 'fpv-labels' + (opts.labels === 'always' ? '' : ' rooms-hover');
   labelLayer.setAttribute('aria-hidden', 'true');
   container.appendChild(labelLayer);
   const labels = geo.rooms.filter(r => r.label !== false && r.name).map(r => {
@@ -321,6 +322,26 @@ export async function mountViewer(container, geo, opts = {}) {
   };
   renderer.domElement.addEventListener('pointerdown', onDown);
   renderer.domElement.addEventListener('pointerup', onUp);
+  // hover: name the room under the mouse and tint its floor slightly
+  let hovered = null;
+  function setHover(id) {
+    if (id === hovered) return; hovered = id;
+    labels.forEach(l => l.el.classList.toggle('is-hover', l.r.id === id));
+    for (const f of floors) if (f.userData.room.id !== state.selected) f.material.emissive.setHex(f.userData.room.id === id ? 0x15100a : 0x000000);
+    renderer.domElement.style.cursor = id ? 'pointer' : '';
+    render();
+  }
+  const onHover = e => {
+    if (e.pointerType === 'touch' || e.buttons || walk.on) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(floors, false)[0];
+    setHover(hit && hit.object.userData.room.label !== false ? hit.object.userData.room.id : null);
+  };
+  const onLeave = () => setHover(null);
+  renderer.domElement.addEventListener('pointermove', onHover);
+  renderer.domElement.addEventListener('pointerleave', onLeave);
 
   function select(id, fromPick) {
     state.selected = id;
@@ -535,6 +556,7 @@ export async function mountViewer(container, geo, opts = {}) {
       if (mode === 'top') { setView(topPose(), origin); }
       else { setView(isoPose(), origin); }
     },
+    showAllLabels(on) { labelLayer.classList.toggle('show-all', !!on); render(); },
     reset() { if (walk.on) { stopWalk(); return; } select(null, false); state.mode = 'iso'; setView(isoPose(), origin); },
     /* walk-through: start/stop, hold a direction ('fwd'|'back'|'left'|'right'), jump to a room, where am I */
     walk: {
@@ -586,6 +608,7 @@ export async function mountViewer(container, geo, opts = {}) {
       disposed = true; cancelAnimationFrame(damp); ro.disconnect(); controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
+      renderer.domElement.removeEventListener('pointermove', onHover); renderer.domElement.removeEventListener('pointerleave', onLeave);
       walk.on = false; cancelAnimationFrame(walk.raf);
       renderer.domElement.removeEventListener('pointerdown', onLookDown);
       window.removeEventListener('pointermove', onLookMove); window.removeEventListener('pointerup', onLookUp);

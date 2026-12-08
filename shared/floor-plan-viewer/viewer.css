@@ -5,3 +5,6 @@
 .fpv-label{position:absolute;left:0;top:0;white-space:nowrap;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.86);color:#1d2330;font:600 11px/1.35 Inter,system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 1px 3px rgba(10,16,27,.18);will-change:transform}
 .fpv-label.is-on{background:#0a101b;color:#e6be5a}
 @media (max-width:480px){.fpv-label{font-size:10px;padding:1px 6px}}
+.fpv-labels.rooms-hover .fpv-label{opacity:0;margin-top:-26px;transition:opacity .15s;box-shadow:0 2px 8px rgba(10,16,27,.25)}
+.fpv-labels.rooms-hover .fpv-label.is-hover,.fpv-labels.rooms-hover .fpv-label.is-on,.fpv-labels.rooms-hover.show-all .fpv-label{opacity:1}
+.fpv-labels.rooms-hover.show-all .fpv-label{margin-top:0}

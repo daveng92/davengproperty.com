@@ -64,7 +64,9 @@ await test('Wynwood Grand: accuracy safeguards', async () => {
   const byLabel = Object.fromEntries(facts.map(f => [f.label, f]));
   ok(byLabel['Number of homes'] && /^430/.test(byLabel['Number of homes'].value) && !byLabel['Number of homes'].tbc, '430 homes shown as developer-confirmed');
   ok(byLabel['Blocks'] && !byLabel['Blocks'].tbc && /14 blocks/.test(byLabel['Blocks'].value), '14 blocks shown as developer-confirmed');
-  ok(byLabel['Developer'] && byLabel['Developer'].tbc && byLabel['Tenure'].tbc, 'facts not in the developer documents carry "To be confirmed"');
+  ok(byLabel['Developer'] && !byLabel['Developer'].tbc && /CDL Divine/.test(byLabel['Developer'].value) && !byLabel['Tenure'].tbc && /25,207\.2 sq m/.test(byLabel['Site area'].value) && !byLabel['Site area'].tbc, 'developer, tenure and site area confirmed from the HDB land sale record');
+  ok(byLabel['District'] && byLabel['District'].tbc, 'facts only from portals and marketing pages still carry "To be confirmed"');
+  ok(/to be confirmed/i.test(await page.innerText('.nl-preview')), 'launch dates from a marketing page are flagged to be confirmed');
   ok(!byLabel['Expected TOP'], 'pending fact (expected TOP) is hidden');
   ok(!/\$\s?\d/.test(text), 'no prices shown');
   ok(/not the developer's official website/i.test(text), 'not-the-developer disclosure');
@@ -176,6 +178,14 @@ await test('Wynwood Grand: walk-through of a unit', async () => {
   await page.locator('#fp-card').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => window.__nlViewer && document.querySelectorAll('.fpv-label').length > 6, null, { timeout: 20000 });
   ok(await page.$('[data-act="walk"]'), '"Walk through" button in the 3D toolbar');
+  ok(await page.$$eval('.fpv-label', ls => ls.every(l => getComputedStyle(l).opacity === '0')), 'room names hidden until pointed at, so they do not cover the layout');
+  await page.locator('#fp-stage').scrollIntoViewIfNeeded();
+  const cb = await (await page.$('#fp-stage canvas')).boundingBox(); let named = null;
+  for (let i = 3; i < 10 && !named; i++) for (let j = 2; j < 7 && !named; j++) { await page.mouse.move(cb.x + cb.width * i / 12, cb.y + cb.height * j / 8); await page.waitForTimeout(40); named = await page.$eval('.fpv-labels', l => { const h = l.querySelector('.is-hover'); return h && getComputedStyle(h).opacity !== '0' ? h.textContent : null; }); }
+  ok(!!named, 'pointing at a room shows its name (' + named + ')');
+  await page.click('[data-act="names"]'); await page.waitForTimeout(250);
+  ok(await page.$$eval('.fpv-label', ls => ls.every(l => getComputedStyle(l).opacity === '1')), '"Room names" shows every name');
+  await page.click('[data-act="names"]');
   await page.click('[data-act="walk"]'); await page.waitForTimeout(400);
   ok(await page.evaluate(() => window.__nlViewer.walk.on) && !(await page.$eval('#fp-walk', e => e.hidden)), 'walk-through starts and shows its controls');
   ok(/Entrance/.test(await page.innerText('#fp-walk-room')), 'starts just inside the main entrance');
