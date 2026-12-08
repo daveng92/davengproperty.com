@@ -161,7 +161,7 @@ export async function mountSite(container, site, opts = {}) {
   /* ---------- camera ---------- */
   const aspect = () => (container.clientWidth || 1) / (container.clientHeight || 1);
   function home() {
-    const d = 330 * Math.max(1, 1.1 / Math.max(0.5, aspect()));
+    const d = 330 * Math.max(1, 1.62 / Math.max(0.5, aspect()));
     camera.position.set(-d * 0.38, d * 0.62, d * 0.68); controls.target.set(0, 0, 0); controls.update(); render();
   }
   function focusStack(id) {
@@ -176,6 +176,21 @@ export async function mountSite(container, site, opts = {}) {
       camera.position.lerpVectors(p0, pos, e); controls.target.lerpVectors(t0, target, e); controls.update(); render(); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
+  // on-screen controls: zoom, turn and a straight-down view, for people who do not drag or pinch
+  function zoom(f) {
+    const t = controls.target, off = camera.position.clone().sub(t);
+    const len = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
+    tween(t.clone().add(off.setLength(len)), t.clone(), 350);
+  }
+  function turn(deg) {
+    const t = controls.target, off = camera.position.clone().sub(t);
+    off.applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(deg));
+    tween(t.clone().add(off), t.clone(), 450);
+  }
+  function topView() {
+    const t = controls.target.clone(), len = Math.max(220, camera.position.distanceTo(t));
+    tween(t.clone().add(new THREE.Vector3(0.001, len, 0.001)), t, 600);
+  }
   /* Flyover path for the intro video: t from 0 to 1. Starts high over Woodlands Drive 17, circles the site, ends low over the pool. */
   function flyover(t) {
     const e = t * t * (3 - 2 * t);
@@ -189,7 +204,7 @@ export async function mountSite(container, site, opts = {}) {
   /* ---------- render ---------- */
   function placeLabels() {
     const w = container.clientWidth, h = container.clientHeight, v = new THREE.Vector3();
-    const far = camera.position.length() > 420;
+    const far = camera.position.distanceTo(controls.target) > (w < 560 ? 260 : 420);
     for (const l of labels) {
       v.copy(l.p).project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && !(far && l.stack && !l.el.classList.contains('is-on'));
@@ -210,7 +225,7 @@ export async function mountSite(container, site, opts = {}) {
   resize(); home(); setSun(state.month, state.minutes);
 
   return {
-    THREE, scene, camera, controls, renderer, state, setSun, select: id => select(id, false), focusStack, home, flyover,
+    THREE, scene, camera, controls, renderer, state, setSun, select: id => select(id, false), focusStack, home, flyover, zoom, turn, topView,
     renderNow() { renderer.render(scene, camera); placeLabels(); },
     dispose() {
       disposed = true; cancelAnimationFrame(loopId); ro.disconnect(); controls.dispose();
