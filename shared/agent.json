@@ -11,9 +11,11 @@
   "website": "https://davengproperty.com",
   "photo": "/images/agent-dave-ng-portrait.webp",
   "leadForm": {
-    "provider": "formsubmit",
-    "endpoint": "https://formsubmit.co/ajax/davengproperty@hotmail.com",
-    "_note": "Same email form service the existing davengproperty.com enquiry forms already use."
+    "provider": "google-sheet",
+    "sheetEndpoint": null,
+    "sheet": "https://docs.google.com/spreadsheets/d/1DY5TYyyeawKW25qyAjGTrj3FuqH-dtaQImIj_2nd-kc/edit",
+    "fallback": "https://formsubmit.co/ajax/davengproperty@hotmail.com",
+    "_note": "Enquiries go to the 'Wynwood Grand – Enquiries' Google Sheet through the Apps Script in tools/leads/ (it also emails an alert). Paste the web app URL (ends in /exec) into sheetEndpoint after deploying. Until then, and if the sheet cannot be reached, the form falls back to the existing email service."
   },
   "_toConfirm": [
     "Confirm +65 8370 5070 is the contact number registered with CEA (CEA rules require the registered number in adverts).",

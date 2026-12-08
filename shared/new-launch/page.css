@@ -288,3 +288,43 @@ dialog.fp-zoom button{position:sticky;top:8px;float:right;margin:8px;min-height:
 .st-table tr.on td{background:var(--cream)}
 .st-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
 .st-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid rgba(10,16,27,.12)}
+
+/* ---------- facilities: artist's impressions ---------- */
+.nl-fac-tip{font-size:13px;color:var(--muted);margin:18px 0 4px}
+.nl-fac-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-bottom:1px dashed #c9a24a;line-height:1.5}
+.nl-fac-btn:hover,.nl-fac-btn:focus-visible{color:#8a6410;border-bottom-style:solid}
+.nl-fac-btn:focus-visible{outline:2px solid #c9a24a;outline-offset:2px}
+.nl-fac-cam{width:15px;height:12px;flex:0 0 15px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath fill='%23b8892a' d='M8 0 6.2 3H2a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4.2L16 0H8zm4 6a5 5 0 1 1 0 10 5 5 0 0 1 0-10z'/%3E%3C/svg%3E")}
+.nl-fac-card{all:unset;cursor:pointer;display:block;border-radius:10px;overflow:hidden;margin:0 0 8px;aspect-ratio:16/9;background:#eee}
+.nl-fac-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.nl-fac-card:hover img{transform:scale(1.04)}
+.nl-peek{position:fixed;z-index:60;width:300px;background:#0a101b;border-radius:10px;overflow:hidden;box-shadow:0 12px 30px rgba(10,16,27,.35);pointer-events:none}
+.nl-peek img{width:100%;height:168px;object-fit:cover;display:block}
+.nl-peek span{display:block;color:#fff;font-size:12px;padding:5px 10px}
+.nl-lb{position:fixed;inset:0;z-index:80;background:rgba(8,12,20,.92);display:flex;align-items:center;justify-content:center;padding:24px}
+.nl-lb[hidden]{display:none}
+.nl-lb figure{margin:0;max-width:min(1400px,96vw)}
+.nl-lb img{max-width:100%;max-height:82vh;display:block;border-radius:8px}
+.nl-lb figcaption{color:#e9e4d8;font-size:14px;padding:10px 2px}
+.nl-lb-x{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:26px;line-height:1;cursor:pointer}
+/* ---------- location map ---------- */
+.nl-lmap-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nl-lmap-wrap:fullscreen{display:flex;flex-direction:column;border-radius:0}
+.nl-lmap-wrap:fullscreen .nl-lmap{flex:1;aspect-ratio:auto}
+.nl-lmap{position:relative;overflow:hidden;aspect-ratio:2359/1879;max-height:640px;width:100%;background:#e8eef3;cursor:grab;touch-action:none;outline:none}
+.nl-lmap:active{cursor:grabbing}
+.nl-lmap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none}
+.nl-lmap-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.nl-lmap-wrap .fp-credit{padding:0 14px 12px;margin:0}
+.nl-mrtline{font-size:14px;margin:16px 0 0}
+.nl-lmap-legend{margin-top:18px}
+/* ---------- interiors ---------- */
+.nl-int-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.nl-int-card{all:unset;cursor:pointer;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.nl-int-card img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+.nl-int-card span{display:block;font-size:13px;padding:8px 10px}
+.nl-int-card:focus-visible{outline:2px solid #c9a24a}
+.nl-int-prov{columns:2 260px;font-size:14px;margin:16px 0 6px;padding-left:18px}
+.nl-foot-who{font-size:14px;color:#e8e2d4}
+@media (max-width:639px){.nl-lmap{aspect-ratio:4/5}.nl-lmap-legend{grid-template-columns:1fr 1fr}}
+.nl-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

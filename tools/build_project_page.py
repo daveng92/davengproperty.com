@@ -32,14 +32,21 @@ def load(p):
 
 
 def wa_link(agent, project_name, unit=None):
-    first = agent["name"].split()[0]
-    msg = f"Hi {first}, I am interested in {project_name}" + (f" (unit type {unit})" if unit else "") + " and would like to find out more."
+    msg = f"Hi, I am interested in {project_name}" + (f" (unit type {unit})" if unit else "") + " and would like to find out more."
     return f"https://wa.me/{agent['whatsapp']}?text={urllib.parse.quote(msg)}"
 
 
-def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", out_root=None, allow_fixture=False):
+def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", out_root=None, allow_fixture=False, no_developer_images=False):
     agent = load("shared/agent.json")
     proj = load(f"{projects_dir}/{slug}/project.json")
+    if no_developer_images:   # leave out every image taken from the developer's confidential briefing deck
+        if "/images/developer/" in str((proj.get("hero") or {}).get("image")):
+            proj["hero"]["image"] = None
+        if proj.get("facilities"):
+            proj["facilities"].pop("images", None); proj["facilities"].pop("groupImages", None)
+        if proj.get("location"):
+            proj["location"].pop("map", None)
+        proj.pop("interiors", None)
     units = load(f"{projects_dir}/{slug}/unit-types.json").get("types", [])
     url_base = "/" + projects_dir.strip("/") + "/" + slug
     if release and (allow_fixture or projects_dir != "projects"):
@@ -65,7 +72,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         tag = ' <span class="tag-tbc" title="Reported by third parties; to be confirmed against developer materials">To be confirmed</span>' if f["status"] == "third-party" else ""
         facts_html.append(f'<div class="nl-fact"><dt>{E(f["label"])}</dt><dd>{E(f["value"])}{tag}</dd></div>')
     legend = ('<p class="nl-legend"><span class="tag-tbc">To be confirmed</span> Reported by property portals and news; '
-              'I am checking these against the developer\'s official materials and government records.</p>') if any_tp else ""
+              'We are checking these against the developer\'s official materials and government records.</p>') if any_tp else ""
 
     # ---- preview ----
     pv = proj.get("preview") or {}
@@ -122,8 +129,8 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
             intro = "Pick a unit type to see the developer's official plan, its size and its rooms."
     else:
         floor = ('<div class="fp-empty nl-reveal"><div><h3>Official floor plans are released with the preview</h3>'
-                 '<p>The developer publishes the unit types and floor plans at the preview. I will send them to you as soon as they are out, with a short note on how each layout lives.</p>'
-                 '<ul><li>The full set of official floor plans</li><li>Sizes for each unit type</li><li>My notes on how each layout works for different households</li></ul>'
+                 '<p>The developer publishes the unit types and floor plans at the preview. We will send them to you as soon as they are out.</p>'
+                 '<ul><li>The full set of official floor plans</li><li>Sizes for each unit type</li><li>Notes on how each layout works for different households</li></ul>'
                  '<p style="font-size:13px">Selected layouts will also be added here as interactive 3D models, each one checked against the official plan before it goes up.</p></div>'
                  f'<div class="nl-cta"><a class="btn btn-wa" data-wa data-intent-wa="floorplans" data-track="floor_plan_enquiry_click" href="{E(wa_link(agent, proj["name"]))}" target="_blank" rel="noopener">{WA_ICON}<span>Send me the floor plans</span></a>'
                  '<a class="btn btn-ghost" href="#enquire" data-intent="floorplans" data-track="floor_plan_enquiry_click">Request by email</a></div></div>')
@@ -137,9 +144,25 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
     if sp and sp.get("image") and sp.get("status") == "developer-confirmed":
         groups = ""
         if fac and fac.get("status") == "developer-confirmed":
-            groups = '<div class="nl-fac">' + "".join(
-                f'<div><p class="fp-gh">{E(g["name"])}</p><ul>' + "".join(f"<li>{E(i)}</li>" for i in g["items"]) + "</ul></div>"
+            imgs, gimgs = fac.get("images", {}), fac.get("groupImages", {})
+            def fac_item(i):
+                im = imgs.get(i)
+                if not im:
+                    return f"<li>{E(i)}</li>"
+                return (f'<li><button class="nl-fac-btn" type="button" data-ai="{E(im["src"])}" data-thumb="{E(im["thumb"])}" data-cap="{E(i)}">'
+                        f'{E(i)}<span class="nl-fac-cam" aria-hidden="true"></span><span class="sr-only"> (view artist\'s impression)</span></button></li>')
+            def group_head(g):
+                im = gimgs.get(g["name"])
+                pic = (f'<button class="nl-fac-card" type="button" data-ai="{E(im["src"])}" data-thumb="{E(im["thumb"])}" data-cap="{E(g["name"])}">'
+                       f'<img src="{E(im["thumb"])}" alt="Artist\'s impression: {E(g["name"])}" loading="lazy" width="480" height="260"></button>') if im else ""
+                return f'{pic}<p class="fp-gh">{E(g["name"])}</p>'
+            groups = ('<p class="nl-fac-tip">Facilities with a camera icon have an artist\'s impression: point at one for a preview, tap or click to open it.</p>'
+                      '<div class="nl-fac">' + "".join(
+                f'<div>{group_head(g)}<ul>' + "".join(fac_item(i) for i in g["items"]) + "</ul></div>"
                 for g in fac["groups"]) + "</div>"
+                      + (f'<p class="fp-credit">{E(fac["imageCredit"])}</p>' if fac.get("imageCredit") and imgs else ""))
+            if imgs and release and not (proj.get("developerMaterials") or {}).get("clearedForPublicUse"):
+                problems.append("artist's impressions from the developer's confidential briefing deck are not cleared for public use")
         site_plan = (f'<section class="nl-sec" id="site-plan" aria-labelledby="sp-h"><div class="wrap nl-reveal"><p class="nl-kicker">Site plan &amp; facilities</p>'
                      f'<h2 class="nl-h2" id="sp-h">{E(sum(len(g["items"]) for g in fac["groups"]) if fac else "")} facilities across five zones</h2>'
                      f'<p class="nl-intro">Fourteen low-rise blocks set around a 50 m lap pool and gardens, between Woodlands Drive 17 and the Woodlands park connector.</p>'
@@ -147,6 +170,35 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
                      f'<figcaption class="fp-credit">{E(sp.get("credit", "Developer site plan."))}</figcaption></figure>{groups}</div></section>')
         if not fac:
             site_plan = site_plan.replace("None facilities across five zones", "Site plan")
+
+    # ---- location map from the developer (pan, zoom, rotate) ----
+    lm = (proj.get("location") or {}).get("map")
+    loc_map = ""
+    if lm:
+        legend_html = "".join(f'<div><p class="fp-gh">{E(g)}</p><ul>' + "".join(f"<li>{E(i)}</li>" for i in items) + "</ul></div>" for g, items in lm.get("legend", []))
+        loc_map = (f'<div class="nl-lmap-wrap"><div class="nl-lmap" id="nl-lmap" tabindex="0" aria-label="Location map. Drag to move, scroll or pinch to zoom, use the buttons to rotate.">'
+                   f'<img src="{E(lm["image"])}" alt="Map of Woodlands showing {E(proj["name"])}, MRT stations, schools, parks and shopping nearby" width="{E(lm["width"])}" height="{E(lm["height"])}" draggable="false" loading="lazy"></div>'
+                   '<div class="nl-lmap-tools" role="toolbar" aria-label="Map controls">'
+                   '<button class="fp-tool" type="button" data-lm="in" aria-label="Zoom in">＋</button><button class="fp-tool" type="button" data-lm="out" aria-label="Zoom out">－</button>'
+                   '<button class="fp-tool" type="button" data-lm="left" aria-label="Rotate left">⟲ Rotate</button><button class="fp-tool" type="button" data-lm="right" aria-label="Rotate right">Rotate ⟳</button>'
+                   '<button class="fp-tool" type="button" data-lm="reset">Reset</button><button class="fp-tool" type="button" data-lm="full">Full screen</button>'
+                   '<span class="st-hint">Drag to move · scroll or pinch to zoom · two-finger twist to rotate</span></div>'
+                   f'<p class="fp-credit">{E(lm.get("note", ""))}</p></div>'
+                   + (f'<p class="nl-mrtline"><b>By train:</b> {E(lm["mrtLine"])}</p>' if lm.get("mrtLine") else "")
+                   + f'<div class="nl-fac nl-lmap-legend">{legend_html}</div>')
+        if release and not (proj.get("developerMaterials") or {}).get("clearedForPublicUse"):
+            problems.append("location map from the developer's confidential briefing deck is not cleared for public use")
+    interiors = ""
+    it = proj.get("interiors")
+    if it and it.get("items"):
+        cards = "".join(f'<button class="nl-int-card" type="button" data-ai="{E(x["src"])}" data-cap="{E(x["caption"])}"><img src="{E(x["thumb"])}" alt="{E(x["caption"])} (artist\'s impression)" loading="lazy" width="480" height="220"><span>{E(x["caption"])}</span></button>' for x in it["items"])
+        prov = "".join(f"<li>{E(x)}</li>" for x in it.get("provisions", []))
+        interiors = (f'<div class="nl-int nl-reveal"><p class="fp-gh" style="margin-top:34px">{E(it["title"])}</p>'
+                     '<p class="nl-intro" style="max-width:none">The finishes in the 3D models and walk-through follow the developer\'s interior design: warm grey wood-grain kitchen cabinets with quartz tops, grey marble-look bathrooms with wall-hung vanities, pale grey sliding wardrobes, stone-look tiles in the living areas and timber-look floors in the bedrooms.</p>'
+                     f'<div class="nl-int-grid">{cards}</div>' + (f'<ul class="nl-int-prov">{prov}</ul>' if prov else "")
+                     + f'<p class="fp-credit">{E(it.get("credit", ""))}</p></div>')
+        if release and not (proj.get("developerMaterials") or {}).get("clearedForPublicUse"):
+            problems.append("interior images from the developer's confidential briefing deck are not cleared for public use")
 
     # ---- hero image (only approved images, with credit) ----
     hero = proj.get("hero", {})
@@ -156,6 +208,8 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         hero_img = f'<img class="nl-hero-img" src="{E(hero["image"])}" alt="" fetchpriority="high"><span class="nl-hero-credit">{E(credit)}</span>'
         if not hero.get("imageCredit"):
             problems.append("hero image has no credit/approval note") if release else None
+        if release and "/images/developer/" in hero["image"] and not (proj.get("developerMaterials") or {}).get("clearedForPublicUse"):
+            problems.append("hero image from the developer's confidential briefing deck is not cleared for public use")
 
     # ---- 3D site model + sun study (only if the site model exists) ----
     site_3d, site_data = "", None
@@ -217,7 +271,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
     data = {
         "slug": slug, "name": proj["name"], "build": datetime.datetime.now().strftime("%Y%m%d%H%M"),
         "agent": {k: agent[k] for k in ("name", "whatsapp", "phoneDisplay", "email")},
-        "lead": agent.get("leadForm", {}), "types": types_out, "site": site_data,
+        "lead": {k: v for k, v in agent.get("leadForm", {}).items() if k in ("sheetEndpoint", "fallback")}, "types": types_out, "site": site_data,
         "disclosures": proj.get("disclosures", {}), "review": not release,
     }
     data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -242,13 +296,13 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         "WA_LINK": E(wa_link(agent, proj["name"])), "WA_ICON": WA_ICON,
         "HERO_IMAGE": hero_img, "EYEBROW": E(hero.get("eyebrow", proj["type"])), "NAME": E(proj["name"]),
         "HEADLINE": E(hero.get("headline", "")), "SUB": E(hero.get("sub", "")), "PREVIEW": preview,
-        "NOT_DEVELOPER": E(proj["disclosures"]["notDeveloper"]), "PRICES_NOTE": E(proj["disclosures"]["prices"]),
+        "PRICES_NOTE": E(proj["disclosures"]["prices"]),
         "VIS_NOTE": E(proj["disclosures"]["visualisation"]),
         "FACTS": "".join(facts_html), "FACTS_LEGEND": legend, "FP_INTRO": E(intro), "FLOOR_PLANS": floor,
-        "UNIT_OPTIONS": unit_opts, "SITE_PLAN": site_plan,
+        "UNIT_OPTIONS": unit_opts, "SITE_PLAN": site_plan, "LOCATION_MAP": loc_map, "INTERIORS": interiors,
         "LOCATION_TITLE": E(f"{proj['name']} on the map"),
         "LOCATION_INTRO": E("Woodlands Drive 17, near Woodlands South MRT station on the Thomson-East Coast Line. "
-                            "Ask me for walking routes, schools and amenities nearby." if loc else "Ask me about transport, schools and amenities nearby."),
+                            "Ask us for walking routes, schools and amenities nearby." if loc else "Ask us about transport, schools and amenities nearby."),
         "MAP_EMBED": E(proj["location"]["mapEmbed"]),
         "MAP_LINK": E("https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(proj["location"]["mapQuery"])),
         "UPDATED": datetime.date.today().strftime("%-d %B %Y"), "DATA": data_json,
@@ -276,4 +330,5 @@ if __name__ == "__main__":
         print(__doc__); sys.exit(2)
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     sys.exit(build(a[0], release="--release" in a, allow_draft_3d="--allow-draft-3d" in a,
-                   projects_dir=opt("--projects-dir", "projects"), out_root=opt("--out"), allow_fixture="--test-fixture" in a))
+                   projects_dir=opt("--projects-dir", "projects"), out_root=opt("--out"), allow_fixture="--test-fixture" in a,
+                   no_developer_images="--no-developer-images" in a))

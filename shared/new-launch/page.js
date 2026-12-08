@@ -28,13 +28,12 @@ document.addEventListener('click', e => {
 const state = { unit: null, view: '3d', viewer: null, intent: 'showflat' };
 const INTENT_TEXT = {
   showflat: 'book a showflat appointment', floorplans: 'get the latest floor plans', prices: 'get the latest price information',
-  eligibility: 'check my EC eligibility', agent: 'speak with you',
+  eligibility: 'check my EC eligibility', agent: 'speak to a sales consultant',
 };
 function waText(intent) {
-  const first = D.agent.name.split(' ')[0];
   const unit = state.unit ? ` (unit type ${state.unit})` : '';
   const want = intent && INTENT_TEXT[intent] ? ` I would like to ${INTENT_TEXT[intent]}.` : ' I would like to find out more.';
-  return `Hi ${first}, I am interested in ${D.name}${unit}.${want}`;
+  return `Hi, I am interested in ${D.name}${unit}.${want}`;
 }
 function waHref(intent) { return `https://wa.me/${D.agent.whatsapp}?text=${encodeURIComponent(waText(intent))}`; }
 function refreshWa() { $$('[data-wa]').forEach(a => { a.href = waHref(a.dataset.intentWa || null); }); }
@@ -239,13 +238,69 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('[data-hold]')) holdOff(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.viewer && state.viewer.walk && state.viewer.walk.on) { state.viewer.setMode('iso'); syncWalk(); } });
 
-/* ---------- map loads only on request (privacy and speed) ---------- */
-document.addEventListener('click', e => {
-  if (!e.target.closest('[data-map-load]')) return;
-  const m = $('#nl-map');
-  m.innerHTML = `<iframe title="Map of ${esc(D.name)}" src="${esc(m.dataset.src)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
-  track('map_opened');
-});
+/* ---------- location map: drag, zoom, rotate (mouse, touch, buttons, keys) ---------- */
+(function locationMap() {
+  const box = $('#nl-lmap'); if (!box) return;
+  const img = box.querySelector('img');
+  const v = { s: 1, r: 0, x: 0, y: 0 };
+  const apply = (anim) => { img.style.transition = anim ? 'transform .25s ease' : 'none'; img.style.transform = `translate(${v.x}px,${v.y}px) rotate(${v.r}deg) scale(${v.s})`; };
+  const clampS = s => Math.max(1, Math.min(6, s));
+  const zoomAt = (f, cx, cy) => { const ns = clampS(v.s * f), k = ns / v.s; v.x = cx - (cx - v.x) * k; v.y = cy - (cy - v.y) * k; v.s = ns; if (v.s === 1 && v.r % 360 === 0) { v.x = 0; v.y = 0; } };
+  const centre = () => { const r = box.getBoundingClientRect(); return [0, 0, r]; };
+  let used = false; const first = () => { if (!used) { used = true; track('location_map_used'); } };
+  box.addEventListener('wheel', e => { e.preventDefault(); const r = box.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); apply(false); first(); }, { passive: false });
+  const pts = new Map(); let g = null;
+  box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); g = null; first(); });
+  box.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { v.x += e.clientX - prev[0]; v.y += e.clientY - prev[1]; apply(false); return; }
+    const [a, b] = [...pts.values()], d = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    if (g) { const r = box.getBoundingClientRect(), mx = (a[0] + b[0]) / 2 - r.left - r.width / 2, my = (a[1] + b[1]) / 2 - r.top - r.height / 2;
+      zoomAt(d / g.d, mx, my); v.r += ang - g.a; apply(false); }
+    g = { d, a: ang };
+  });
+  const up = e => { pts.delete(e.pointerId); g = null; };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('keydown', e => {
+    const k = { '+': () => zoomAt(1.3, 0, 0), '=': () => zoomAt(1.3, 0, 0), '-': () => zoomAt(1 / 1.3, 0, 0), ArrowLeft: () => v.x += 40, ArrowRight: () => v.x -= 40, ArrowUp: () => v.y += 40, ArrowDown: () => v.y -= 40, '[': () => v.r -= 15, ']': () => v.r += 15 }[e.key];
+    if (k) { e.preventDefault(); k(); apply(true); }
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lm]'); if (!b) return; first();
+    const a = b.dataset.lm;
+    if (a === 'in') zoomAt(1.4, 0, 0); else if (a === 'out') zoomAt(1 / 1.4, 0, 0);
+    else if (a === 'left') v.r -= 45; else if (a === 'right') v.r += 45;
+    else if (a === 'reset') Object.assign(v, { s: 1, r: 0, x: 0, y: 0 });
+    else if (a === 'full') { const w = box.closest('.nl-lmap-wrap'); if (document.fullscreenElement) document.exitFullscreen(); else if (w.requestFullscreen) w.requestFullscreen(); else if (w.webkitRequestFullscreen) w.webkitRequestFullscreen(); }
+    apply(true);
+  });
+  window.__nlMap = v;
+})();
+
+/* ---------- artist's impressions: hover preview and full view ---------- */
+(function impressions() {
+  const lb = $('#nl-lb'), peek = $('#nl-peek'); if (!lb) return;
+  const open = (src, cap) => { $('#nl-lb-img').src = src; $('#nl-lb-img').alt = `Artist's impression: ${cap}`; $('#nl-lb-cap').textContent = cap; lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('[data-lb-close]').focus(); track('impression_opened', { facility: cap }); };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ai]'); if (b) { peek.hidden = true; open(b.dataset.ai, b.dataset.cap); return; }
+    if (!lb.hidden && (e.target.closest('[data-lb-close]') || e.target === lb)) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) close(); });
+  const canHover = window.matchMedia && matchMedia('(hover: hover)').matches;
+  if (!canHover || !peek) return;
+  document.addEventListener('pointerover', e => {
+    const b = e.target.closest && e.target.closest('.nl-fac-btn'); if (!b) return;
+    peek.querySelector('img').src = b.dataset.thumb; peek.querySelector('span').textContent = b.dataset.cap + " · Artist's impression";
+    const r = b.getBoundingClientRect(), W = 300, H = 190;
+    let x = r.right + 12, y = r.top + r.height / 2 - H / 2;
+    if (x + W > innerWidth - 8) x = r.left - W - 12;
+    y = Math.max(8, Math.min(innerHeight - H - 8, y));
+    peek.style.left = x + 'px'; peek.style.top = y + 'px'; peek.hidden = false;
+  });
+  document.addEventListener('pointerout', e => { const b = e.target.closest && e.target.closest('.nl-fac-btn'); if (b && !b.contains(e.relatedTarget)) peek.hidden = true; });
+})();
 
 /* ---------- enquiry form (same email service as the rest of davengproperty.com) ---------- */
 const form = $('#nl-form');
@@ -256,25 +311,39 @@ form?.addEventListener('submit', async e => {
   const name = F['name'].value.trim(), phone = F['phone'].value.trim();
   msg.className = 'nl-form-msg full';
   if (!name || !/^[+\d][\d\s-]{6,}$/.test(phone)) { msg.textContent = 'Please enter your name and a valid mobile number.'; msg.classList.add('err'); return; }
-  if (!$('#f-consent').checked) { msg.textContent = 'Please tick the consent box so I can reply to you.'; msg.classList.add('err'); return; }
+  if (!$('#f-consent').checked) { msg.textContent = 'Please tick the consent box so we can reply to you.'; msg.classList.add('err'); return; }
+  if (F['website'] && F['website'].value) return;            // spam trap: real people never fill this hidden field
+  const qs = new URLSearchParams(location.search);
+  const lead = {
+    name, phone, email: F['email'].value.trim(), project: D.name,
+    request: INTENT_TEXT[F['intent'].value] || F['intent'].value, unit: F['unit'].value || '', message: F['message'].value.trim(),
+    consent: 'yes', page: location.origin + location.pathname,
+    source: ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'].map(k => qs.get(k)).filter(Boolean).join(' / ') || (document.referrer ? 'referrer: ' + document.referrer.split('?')[0] : 'direct'),
+  };
   const fd = new FormData();
-  fd.append('name', name); fd.append('phone', phone); fd.append('email', F['email'].value.trim());
-  fd.append('project', D.name); fd.append('request', INTENT_TEXT[F['intent'].value] || F['intent'].value);
-  fd.append('unit_type', F['unit'].value || 'not specified'); fd.append('message', F['message'].value.trim());
+  fd.append('name', name); fd.append('phone', phone); fd.append('email', lead.email);
+  fd.append('project', D.name); fd.append('request', lead.request);
+  fd.append('unit_type', lead.unit || 'not specified'); fd.append('message', lead.message); fd.append('source', lead.source);
   fd.append('_subject', `${D.name} enquiry: ${F['intent'].value}${F['unit'].value ? ' / Type ' + F['unit'].value : ''}`);
   fd.append('_template', 'table'); fd.append('_captcha', 'false'); fd.append('_honey', '');
   btn.disabled = true; btn.textContent = 'Sending…';
   track('enquiry_submitted', { intent: F['intent'].value, unit: F['unit'].value || null });
   try {
     if (D.review) throw new Error('review-build'); // review builds never send real enquiries
-    const r = await fetch(D.lead.endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) !== 'true') throw new Error('send-failed');
-    msg.textContent = 'Thank you. I will be in touch shortly.'; msg.classList.add('ok'); form.reset(); setIntent(state.intent);
+    let sent = false;
+    if (D.lead.sheetEndpoint) {   // Google Sheet via Apps Script (it also emails the alert)
+      try { await fetch(D.lead.sheetEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(lead) }); sent = true; } catch (_) { sent = false; }
+    }
+    if (!sent) {                  // fallback: the existing email form service
+      const r = await fetch(D.lead.fallback || D.lead.endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw new Error('send-failed');
+    }
+    msg.textContent = 'Thank you. We will be in touch shortly.'; msg.classList.add('ok'); form.reset(); setIntent(state.intent);
   } catch (err) {
     msg.innerHTML = err.message === 'review-build'
-      ? 'Review build: enquiries are not sent. On the live page this goes to Dave by email.'
-      : `Sorry, that did not send. Please <a href="${waHref(F['intent'].value)}" target="_blank" rel="noopener">WhatsApp me</a> instead.`;
+      ? 'Review build: enquiries are not sent. On the live page they go to the enquiries sheet with an email alert.'
+      : `Sorry, that did not send. Please <a href="${waHref(F['intent'].value)}" target="_blank" rel="noopener">WhatsApp us</a> instead.`;
     msg.classList.add('err');
   } finally { btn.disabled = false; btn.textContent = 'Send enquiry'; }
 });
@@ -351,7 +420,7 @@ function stackPanel(s) {
     <canvas class="st-heat" id="st-heat" role="img" aria-label="Direct sun on the outer walls of stack ${esc(s.stack)}, storey ${esc(site.floor)}, by month and time of day"></canvas>
     <p class="st-sum">At ${fl}, on an average day the sun reaches this stack's outer walls for about <b>${h.am.toFixed(1)} h in the morning</b> and <b>${h.pm.toFixed(1)} h in the afternoon</b> (after 1 pm).</p>
     <div class="nl-cta" style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#floor-plans" data-st-unit="${esc(s.type)}">See the ${esc(s.type)} layout in 3D</a>
-      <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-track="whatsapp_click" data-where="site" href="https://wa.me/${D.agent.whatsapp}?text=${encodeURIComponent(`Hi ${D.agent.name.split(' ')[0]}, I am interested in ${D.name}, stack ${s.stack} (Blk ${s.block}, type ${s.type}). Could you share availability and prices?`)}">Ask about stack ${esc(s.stack)}</a></div>
+      <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-track="whatsapp_click" data-where="site" href="https://wa.me/${D.agent.whatsapp}?text=${encodeURIComponent(`Hi, I am interested in ${D.name}, stack ${s.stack} (Blk ${s.block}, type ${s.type}). Could you share availability and prices?`)}">Ask about stack ${esc(s.stack)}</a></div>
     <p class="fp-gh" style="margin-top:16px">Blk ${esc(s.block)} at a glance (${fl}, whole year)</p>
     <table class="st-table"><thead><tr><th>Stack</th><th>Type</th><th>Faces</th><th class="n">AM h</th><th class="n">PM h</th></tr></thead><tbody>
     ${blk.stacks.map(id => { const x = D2.stacks.find(q => q.stack === id), y = site.sun.stacks[id], hh = sunHours(y.floors[site.floor]);
