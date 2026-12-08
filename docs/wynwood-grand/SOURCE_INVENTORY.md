@@ -1,8 +1,19 @@
 # Wynwood Grand: source inventory
 
-Updated 8 Dec 2026. Rule: only **developer-confirmed** information goes on the released page.
+Updated 8 Dec 2026 (developer documents received). Rule: only **developer-confirmed** information goes on the released page.
 
-## What we have
+## Developer documents received 8 Dec 2026
+
+| Document | What it confirms |
+|---|---|
+| **Brochure Plans** (`2026_1127 - Brochure Plans- Final.pdf`, 8 pages, AutoCAD vector) | 8 unit types with sizes, every unit number per type → **430 homes**, **14 blocks** (21–47), **8 storeys**; mix 160 three-bed / 248 four-bed / 22 five-bed; room layouts, mirror-image (*) and glass railing (^) stacks; developer's area and SPA notes |
+| **Site Plan** (Building Plan CX ES No. ES20260521-50017-CG01, 30 Oct 2026) | "Luxury Executive Condominium", Woodlands Drive 17, Woodlands South MRT station, Woodlands Healing Garden, park connector, SLE; 47 facilities in 5 zones; block positions |
+
+Unit types: 3D1 829 sq ft (24 homes) · 3PS1 883 (120) · 3PS2 915 (16) · 4P1 1,066 (32) · 4P2 1,076 (104) · 4PS1 1,163 (32) · 4PS2 1,173 (80) · 5P1 1,313 (22).
+
+Still not in any developer document: developer name, tenure, site area, district, preview/booking dates, expected TOP, showflat address, prices. These stay "to be confirmed" on review builds and are **hidden** on the release build.
+
+## Earlier inventory (7 Dec)
 
 | Item | Status | Source | Reliability | Usage rights |
 |---|---|---|---|---|
@@ -15,8 +26,8 @@ Updated 8 Dec 2026. Rule: only **developer-confirmed** information goes on the r
 
 ## Missing (needed from Dave)
 
-1. **Official floor plan book (PDF)** for all unit types: blocker for real 3D models and the floor plan section.
-2. **Official e-brochure / fact sheet**: to turn "third-party" facts into "developer-confirmed".
+1. ~~Official floor plan book~~ received 8 Dec.
+2. **Official e-brochure / fact sheet**: still needed for developer name, tenure, dates.
 3. **Confirmation that agents may use the floor plans and artist's impressions in their own adverts** (Huttons project marketing briefing / CDL rules) and any required credit line.
 4. **Approved hero image** (artist's impression) and its credit.
 5. Site plan + facilities list (official).
@@ -25,7 +36,7 @@ Updated 8 Dec 2026. Rule: only **developer-confirmed** information goes on the r
 
 ## Conflicts found
 
-- Blocks: "14 blocks of 8 storeys" vs "5 blocks". Hidden until confirmed.
+- Blocks: **resolved** by the site plan: 14 blocks, 8 storeys.
 - Preview: "11 Dec 2026" vs "1Q 2027" on older pages. Shown as *to be confirmed* on review builds only.
 - Bedroom range: some sites say 2–5 bedrooms, others 3–5. Page says "3-, 4- and 5-bedroom" tagged *to be confirmed*.
 - Distance to Woodlands South MRT: 290 m to 460 m quoted. No distance or walking time shown.

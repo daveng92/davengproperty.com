@@ -1,6 +1,6 @@
 # Implementation status
 
-Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026.
+Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026 (evening).
 
 ## Done
 - Existing site audit; reference artifact inspected in full; source inventory.
@@ -10,8 +10,14 @@ Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026.
 - SEO: unique title, description, canonical, Open Graph, JSON-LD, one h1, alt text; `noindex` until release.
 - Tests: 68/68 checks passing (7 Dec run; re-run 8 Dec).
 
+- Developer documents applied: 430 homes / 14 blocks / 8 storeys / unit mix confirmed; all 8 official plans on the page; site plan + 47 facilities.
+- 3D models of **3PS1** and **4P2** built from the CAD drawing and validated 12/12 (awaiting Dave's approval).
+- `tools/trace_plan.py`: reusable tracing aid (scale bar, structural walls, metre grid, overlay).
+- Tests: 103/103 passing.
+
 ## Pending
-- Official plans, brochure, permissions (see SOURCE_INVENTORY.md) → real unit types and 3D models.
+- Dave's approval of the two models; permission to use developer plans in adverts; developer name/tenure/dates from the e-brochure.
+- Next models: 4PS2 (reported show unit), then the other five.
 - Video capture script (needs a validated model).
 - Homepage link to the new page (one line in `index.html`, after approval).
 - Sitemap: the site has none; add `sitemap.xml` at release (optional).

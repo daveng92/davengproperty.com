@@ -47,6 +47,7 @@ await test('Wynwood Grand: page loads, SEO and structure', async () => {
   const ld = await page.$eval('script[type="application/ld+json"]', s => JSON.parse(s.textContent));
   ok(ld['@type'] === 'WebPage' && ld.about.name === 'Wynwood Grand', 'structured data parses');
   ok((await page.$$('h1')).length === 1, 'exactly one h1');
+  ok(/430 homes/.test(await page.getAttribute('meta[name=description]', 'content')), 'description uses confirmed facts');
   const imgsNoAlt = await page.$$eval('img', is => is.filter(i => !i.hasAttribute('alt')).length);
   ok(imgsNoAlt === 0, 'every image has alt text');
   ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
@@ -58,20 +59,69 @@ await test('Wynwood Grand: page loads, SEO and structure', async () => {
 await test('Wynwood Grand: accuracy safeguards', async () => {
   const { page, ctx } = await open('/wynwood-grand/');
   const text = await page.innerText('body');
-  ok((await page.$$('.nl-fact .tag-tbc')).length === (await page.$$('.nl-fact')).length, 'every unconfirmed fact carries a "To be confirmed" tag');
-  ok(!/Q1 2030|TOP/.test(await page.innerText('#overview')), 'pending fact (expected TOP) is hidden');
-  ok(!/14 blocks|5 blocks/i.test(text), 'conflicting block count is hidden');
-  ok(!/\$\s?\d[\d,]*(\s?psf)?/i.test(text.replace(/\$360\.9/g, '')), 'no prices shown');
+  const facts = await page.$$eval('.nl-fact', fs => fs.map(f => ({ label: f.querySelector('dt').textContent, tbc: !!f.querySelector('.tag-tbc'), value: f.querySelector('dd').textContent })));
+  const byLabel = Object.fromEntries(facts.map(f => [f.label, f]));
+  ok(byLabel['Number of homes'] && /^430/.test(byLabel['Number of homes'].value) && !byLabel['Number of homes'].tbc, '430 homes shown as developer-confirmed');
+  ok(byLabel['Blocks'] && !byLabel['Blocks'].tbc && /14 blocks/.test(byLabel['Blocks'].value), '14 blocks shown as developer-confirmed');
+  ok(byLabel['Developer'] && byLabel['Developer'].tbc && byLabel['Tenure'].tbc, 'facts not in the developer documents carry "To be confirmed"');
+  ok(!byLabel['Expected TOP'], 'pending fact (expected TOP) is hidden');
+  ok(!/\$\s?\d/.test(text), 'no prices shown');
   ok(/not the developer's official website/i.test(text), 'not-the-developer disclosure');
   ok(/R069350A/.test(text) && /L3008899K/.test(text) && /Huttons Asia Pte Ltd/.test(text), 'agent CEA number, agency and licence shown');
   ok(/Salesperson Registration Number/.test(text) && /Estate Agent Licence Number/.test(text), 'CEA wording for registration and licence numbers');
-  ok(await page.$('.fp-empty'), 'no unit types yet -> floor plan request panel, not fake plans');
-  ok(!(await page.$('.fp-chip')), 'no unit-type buttons invented');
-  ok(!(await page.$('canvas')), 'no 3D model shown on the real page yet');
+  const chips = await page.$$eval('.fp-chip', cs => cs.map(c => c.dataset.unit));
+  ok(chips.join() === '3D1,3PS1,3PS2,4P1,4P2,4PS1,4PS2,5P1', 'all 8 official unit types listed: ' + chips.join());
+  const with3d = await page.$$eval('.fp-chip .fp-3d', cs => cs.map(c => c.closest('.fp-chip').dataset.unit));
+  ok(with3d.join() === '3PS1,4P2', '3D offered only for the two validated models: ' + with3d.join());
+  const D = await page.evaluate(() => JSON.parse(document.getElementById('nl-data').textContent));
+  const sizes = Object.fromEntries(D.types.map(t => [t.code, t.areaSqft]));
+  ok(JSON.stringify(sizes) === JSON.stringify({ '3D1': 829, '3PS1': 883, '3PS2': 915, '4P1': 1066, '4P2': 1076, '4PS1': 1163, '4PS2': 1173, '5P1': 1313 }), 'unit sizes match the brochure');
+  ok(D.types.reduce((n, t) => n + t.homes, 0) === 430, 'homes per type add up to 430');
+  for (const t of D.types) {
+    const st = await page.evaluate(u => fetch(u).then(r => r.ok && r.headers.get('content-type') === 'image/webp').catch(() => false), t.plan);
+    ok(st, `official plan image exists for ${t.code}`);
+  }
+  ok(await page.$('#site-plan img') && /ES20260521-50017-CG01/.test(await page.innerText('#site-plan')), 'site plan with its building plan reference');
+  ok((await page.$$('#site-plan .nl-fac li')).length === 47, 'all 47 facilities from the site plan listed');
   ok(/Last updated/.test(text), '"last updated" note');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(900);
   ok(await page.$$eval('.nl-reveal', es => es.every(e => getComputedStyle(e).opacity === '1')), 'sections become visible when scrolled to');
   await ctx.close();
+});
+
+await test('Wynwood Grand: official plan and validated 3D model', async () => {
+  const { page, ctx, errors } = await open('/wynwood-grand/?unit=4P1');
+  ok(await page.$('#fp-body img[src$="/floor-plans/4P1.webp"]'), 'selecting 4P1 shows its official plan');
+  ok(!(await page.$('.fp-tab[data-view="3d"]')), 'no 3D tab for a type without a validated model');
+  ok(/Sale and Purchase Agreement/.test(await page.innerText('#fp-body')), "developer's plan notes shown under the plan");
+  await page.click('.fp-chip[data-unit="3PS1"]');
+  ok(decodeURIComponent(await page.getAttribute('a[data-wa]', 'href')).includes('unit type 3PS1'), 'WhatsApp message carries 3PS1');
+  await page.click('.fp-tab[data-view="3d"]');
+  await page.waitForFunction(() => window.__nlViewer, null, { timeout: 20000 }); await page.waitForTimeout(600);
+  const body = await page.innerText('#fp-body');
+  ok(!/DRAFT/.test(body), 'validated model is not labelled draft');
+  ok(/illustrative purposes only/.test(body) && /not included in the sale/.test(body), 'visualisation and furniture disclaimers beside the model');
+  const labels = await page.$$eval('.fpv-label', ls => ls.map(l => l.textContent));
+  for (const r of ['Living', 'Dining', 'Kitchen', 'Study', 'Bedroom 2', 'Bedroom 3', 'Master Bedroom', 'Bath 2', 'Master Bath', 'Balcony', 'Household shelter', 'WC'])
+    ok(labels.includes(r), `3PS1 model has ${r}, as on the official plan`);
+  await page.evaluate(() => window.__nlViewer.focusRoom('study')); await page.waitForTimeout(800);
+  ok(/Study/.test(await page.innerText('#fp-room')), 'room focus works on the real model');
+  await page.screenshot({ path: 'tests/out/shots/wynwood-3ps1-3d.png' });
+  await page.click('.fp-chip[data-unit="4P2"]'); await page.click('.fp-tab[data-view="3d"]');
+  await page.waitForFunction(() => window.__nlViewer && document.querySelectorAll('.fpv-label').length > 10, null, { timeout: 20000 }); await page.waitForTimeout(600);
+  const l2 = await page.$$eval('.fpv-label', ls => ls.map(l => l.textContent));
+  ok(['Bedroom 2', 'Bedroom 3', 'Bedroom 4', 'Master Bedroom'].every(r => l2.includes(r)), '4P2 model has four bedrooms');
+  ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
+  await page.screenshot({ path: 'tests/out/shots/wynwood-4p2-3d.png' });
+  await ctx.close();
+});
+
+await test('Wynwood Grand: release build is blocked until approvals', async () => {
+  let out = '';
+  try { execSync('python3 tools/build_project_page.py wynwood-grand --release', { stdio: 'pipe' }); }
+  catch (e) { out = String(e.stdout); }
+  ok(/RELEASE BLOCKED/.test(out) && /not yet approved by the agent/.test(out), 'release refuses models without the agent\'s approval');
+  execSync('python3 tools/build_project_page.py wynwood-grand', { stdio: 'pipe' }); // restore review build
 });
 
 await test('Wynwood Grand: WhatsApp and enquiry', async () => {

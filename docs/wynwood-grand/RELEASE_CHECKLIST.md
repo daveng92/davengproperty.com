@@ -1,13 +1,15 @@
 # Release checklist (Wynwood Grand page)
 
-`python3 tools/build_project_page.py wynwood-grand --release` refuses to build until the data items below are done. Last run (8 Dec): **blocked** (11 items: 8 unconfirmed facts, preview date, publish flag, agent items to confirm).
+`python3 tools/build_project_page.py wynwood-grand --release` refuses to build until the data items below are done. Last run (8 Dec, after developer documents): **blocked** on 3 things only: (1) your approval of the 3PS1 and 4P2 models, (2) `publish: true`, (3) the two items in `shared/agent.json` `_toConfirm`. Unconfirmed facts are now simply hidden on the release build.
 
 ## Data and accuracy
-- [ ] Every fact on the page marked `developer-confirmed` (or removed)
+- [x] Facts from the developer documents marked `developer-confirmed`; the rest hidden on release
 - [ ] Preview date confirmed from developer materials
-- [ ] Unit types and sizes copied from the official floor plan book
-- [ ] Official 2D plans added, with permission to use and credit line
-- [ ] Any 3D model: all 12 checklist items passed, reviewer + date recorded
+- [x] Unit types, sizes and home counts copied from the official floor plan book (test checks them)
+- [x] Official 2D plans added with the developer's notes
+- [ ] Confirm agents may show the floor plans and site plan in their own adverts (Huttons/CDL project rules)
+- [x] 3PS1 and 4P2: 12/12 checks passed, overlay evidence saved
+- [ ] Dave looks at each model next to its plan and sets `validation.approvedBy` (e.g. "Dave Ng, 9 Dec 2026")
 - [ ] Hero image is an approved artist's impression with credit (or no image)
 
 ## Compliance (CEA)
@@ -20,7 +22,7 @@
 - [ ] `_toConfirm` cleared in `shared/agent.json`
 
 ## Technical
-- [x] Automated tests pass (68/68 on 7 Dec)
+- [x] Automated tests pass (103/103 on 8 Dec)
 - [x] Existing homepage and enquiry form untouched (test + git diff)
 - [ ] `publish: true` in project.json, release build, re-run tests
 - [ ] Merge to `main` (Dave's approval) → Cloudflare Pages deploys automatically
