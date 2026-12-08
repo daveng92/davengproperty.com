@@ -8,6 +8,10 @@ Added 8 Dec 2026 at Dave's request ("a 3D view of each unit stack and block and 
 - Tapping a stack (or a block button, or a row in the block table) shows: unit type and size, which way its outer walls face, a month-by-time chart of direct sun on those walls (blue morning, orange afternoon), average morning and afternoon sun hours for low, middle and high storeys, a button to open that unit type in 3D, and a WhatsApp button that names the stack.
 - **Intro video** under the hero: 16 s flyover of the same site model with titles (`projects/wynwood-grand/marketing/flyover.mp4`, about 2 MB). Muted, plays only while on screen, does not download until then.
 
+## Fix, 8 Dec (later)
+
+On phones with high-resolution screens the model's box kept growing (each resize made the canvas taller), so it looked long and blank. The box is now a fixed rectangle (16:10 on larger screens, 4:3 on phones) and the canvas is pinned inside it. On-screen buttons added: zoom in/out, turn left/right, top view, reset (drag, pinch and scroll still work). On narrow screens stack numbers appear once you zoom in.
+
 ## How it is made
 
 | Step | Tool | Source |

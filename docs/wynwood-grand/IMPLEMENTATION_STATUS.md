@@ -17,7 +17,9 @@ Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026 (
 - 16 s intro flyover video under the hero, rendered from the site model (no AI video, no cost).
 - Dave's photo from the existing site (letterbox bars cropped) in the header, hero and agent section.
 - Camera framing fits each model's actual footprint, so large layouts (5P1) are not shown small.
-- Tests: 139/139 passing.
+- Walk-through of every unit: eye-level view from the front door, drag to look around, tap the floor to walk there or hold the arrows (keys: arrows / WASD), "Go to…" any room, Escape or Exit to leave. Walls, windows, balcony railings and large furniture cannot be walked through; every main room is reachable on foot.
+- Site model fixed to a stable rectangle with zoom/turn/top-view buttons (it grew endlessly on high-resolution phones).
+- Tests: 155/155 passing.
 
 ## Pending
 - Dave's approval of the eight models and of the site model / sun study; permission to use developer plans in adverts; developer name/tenure/dates from the e-brochure.

@@ -32,3 +32,5 @@ Known approximations (shown in each model's `validation.assumptions`): ceiling 2
 Where layouts repeat, the later models reuse parts of an earlier checked model and are then redrawn over their own plan: 3D1 and 3PS2 share their upper rooms with 3PS1, 4P1 and 4PS1 share most rooms with 4P2, and 4PS2 is close to a mirror image of 4PS1. 5P1 was traced on its own. Every model's overlay was checked against its own official plan, not against the model it started from.
 
 Dotted walls that the plans say apply only to certain stacks are left out of the typical-floor models (noted in each model's `variant` text).
+
+Walk-through mode uses the same models. Ceiling height (2.8 m), eye height (1.6 m) and door/window heights are illustrative; the disclaimer beside the model applies.

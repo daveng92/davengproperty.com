@@ -18,7 +18,8 @@ execSync('python3 tools/build_project_page.py fixture-demo --projects-dir tests/
 
 const browser = await chromium.launch();
 async function open(path, vp = 'desktop', init) {
-  const ctx = await browser.newContext({ viewport: { width: VIEWPORTS[vp].width, height: VIEWPORTS[vp].height }, isMobile: !!VIEWPORTS[vp].isMobile, hasTouch: !!VIEWPORTS[vp].hasTouch });
+  const V = typeof vp === 'string' ? VIEWPORTS[vp] : { width: vp.viewport.width, height: vp.viewport.height, ...vp };
+  const ctx = await browser.newContext({ viewport: { width: V.width, height: V.height }, isMobile: !!V.isMobile, hasTouch: !!V.hasTouch, deviceScaleFactor: V.deviceScaleFactor || 1 });
   await serveRepo(ctx, ROOT);
   const sent = [];
   await ctx.route('https://formsubmit.co/**', r => { sent.push(r.request().url()); r.abort(); });
@@ -156,6 +157,60 @@ await test('Wynwood Grand: 3D site model and sun study', async () => {
   await ctx.close();
 });
 
+await test('Wynwood Grand: walk-through of a unit', async () => {
+  const { page, ctx, errors } = await open('/wynwood-grand/?unit=4P2');
+  await page.locator('#fp-card').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.__nlViewer && document.querySelectorAll('.fpv-label').length > 6, null, { timeout: 20000 });
+  ok(await page.$('[data-act="walk"]'), '"Walk through" button in the 3D toolbar');
+  await page.click('[data-act="walk"]'); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => window.__nlViewer.walk.on) && !(await page.$eval('#fp-walk', e => e.hidden)), 'walk-through starts and shows its controls');
+  ok(/Entrance/.test(await page.innerText('#fp-walk-room')), 'starts just inside the main entrance');
+  const unreached = await page.evaluate(() => { const v = window.__nlViewer.walk, got = v.reachable(); return ['living', 'dining', 'kitchen', 'master', 'mbath', 'bed2', 'bed3', 'bed4', 'bath2', 'balcony'].filter(r => !got.includes(r)); });
+  ok(unreached.length === 0, 'every main room reachable on foot through the doorways (' + unreached.join() + ')');
+  const p0 = await page.evaluate(() => window.__nlViewer.walk.where());
+  await page.dispatchEvent('[data-hold="fwd"]', 'pointerdown'); await page.waitForTimeout(900); await page.dispatchEvent('[data-hold="fwd"]', 'pointerup');
+  const p1 = await page.evaluate(() => window.__nlViewer.walk.where());
+  ok(Math.hypot(p1.x - p0.x, p1.y - p0.y) > 0.5, 'holding forward walks into the home');
+  const rooms = await page.evaluate(() => window.__nlViewer.walk.rooms().map(r => r.id));
+  ok(['living', 'master', 'bed2', 'bed3', 'kitchen'].every(r => rooms.includes(r)), 'every main room can be visited');
+  const wrong = await page.evaluate(ids => ids.filter(id => { window.__nlViewer.walk.goTo(id); return window.__nlViewer.walk.where().room !== id; }), rooms);
+  ok(wrong.length === 0, '"Go to" puts you inside each room: ' + wrong.join());
+  await page.selectOption('#fp-walk-go', 'master'); await page.waitForTimeout(200);
+  ok(/Master/.test(await page.innerText('#fp-walk-room')), 'Go to menu moves to the master bedroom');
+  // walls hold: walk forward for a long time from every direction and never leave the unit or stand in a wall
+  const escaped = await page.evaluate(async () => {
+    const v = window.__nlViewer.walk, out = [];
+    for (let k = 0; k < 8; k++) { v.goTo('master'); v.turn(k * 45); for (let i = 0; i < 80; i++) v.step(0.1); const w = v.where(); if (!w.room) out.push(k + ':' + w.x.toFixed(2) + ',' + w.y.toFixed(2)); }
+    return out;
+  });
+  ok(escaped.length === 0, 'cannot walk through walls or out of windows (' + escaped.join() + ')');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+  ok(!(await page.evaluate(() => window.__nlViewer.walk.on)) && await page.$eval('#fp-walk', e => e.hidden), 'Escape leaves the walk-through and returns to the dollhouse view');
+  ok((await page.evaluate(() => window.__nlEvents.map(e => e.event))).includes('walkthrough_started'), 'walk-through analytics event');
+  ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
+  await ctx.close();
+});
+
+await test('Wynwood Grand: site model stays a fixed rectangle on phones', async () => {
+  const { page, ctx, errors } = await open('/wynwood-grand/', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  await page.evaluate(() => document.querySelector('#site-3d').scrollIntoView());
+  await page.waitForFunction(() => window.__nlSite, null, { timeout: 30000 }); await page.waitForTimeout(1500);
+  const a = await page.evaluate(() => { const s = document.querySelector('#st-stage'); return [s.clientWidth, s.clientHeight]; });
+  await page.waitForTimeout(1500);
+  const b = await page.evaluate(() => { const s = document.querySelector('#st-stage'); return [s.clientWidth, s.clientHeight]; });
+  ok(a[1] === b[1] && a[1] < a[0], `stage does not grow and is wider than tall (${a} → ${b})`);
+  const d0 = await page.evaluate(() => window.__nlSite.camera.position.distanceTo(window.__nlSite.controls.target));
+  await page.click('[data-st-nav="in"]'); await page.waitForTimeout(500);
+  const d1 = await page.evaluate(() => window.__nlSite.camera.position.distanceTo(window.__nlSite.controls.target));
+  ok(d1 < d0 * 0.8, 'zoom-in button moves closer');
+  const p0 = await page.evaluate(() => window.__nlSite.camera.position.toArray());
+  await page.click('[data-st-nav="right"]'); await page.waitForTimeout(600);
+  const p1 = await page.evaluate(() => window.__nlSite.camera.position.toArray());
+  ok(Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) > 20, 'turn button rotates the view');
+  ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
+  await ctx.close();
+});
+
 await test('Wynwood Grand: intro flyover video and agent photo', async () => {
   const { page, ctx, errors } = await open('/wynwood-grand/');
   const v = await page.$('#nl-video');
@@ -251,6 +306,7 @@ await test('Explorer: 3D model, camera controls, rooms, furniture', async () => 
   const p2 = await pos();
   ok(p2.every((v, i) => Math.abs(v - p0[i]) < 0.05), 'reset returns to the starting view');
   // drag to rotate
+  await page.locator('#fp-stage').scrollIntoViewIfNeeded();
   const box = await (await page.$('#fp-stage canvas')).boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 160, box.y + box.height / 2, { steps: 8 }); await page.mouse.up();
