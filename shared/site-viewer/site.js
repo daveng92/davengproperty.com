@@ -9,7 +9,10 @@
 import * as THREE from '../floor-plan-viewer/vendor/three.module.min.js';
 import { OrbitControls } from '../floor-plan-viewer/vendor/OrbitControls.js';
 
-export const TYPE_COLOURS = { '3D': 0xfde4ca, '3PS': 0xf8c6b6, '4P': 0xcde8e4, '4PS': 0xb9c4cf, '5P': 0xfdeac1 };
+// one clear colour per unit type (the same colours are used in the page legend)
+export const TYPE_COLOURS = { '3D': 0xeeb54f, '3PS': 0xdc7552, '4P': 0x3f9f9a, '4PS': 0x4d74b3, '5P': 0x8a64b4 };
+export const TYPE_NAMES = { '3D': '3-Bedroom Deluxe', '3PS': '3-Bedroom Premium + Study', '4P': '4-Bedroom Premium', '4PS': '4-Bedroom Premium + Study', '5P': '5-Bedroom Premium' };
+const SUN_LIT = new THREE.Color(0xffc93c), SUN_SHADE = new THREE.Color(0x5d6676);
 export const family = t => (t.startsWith('3D') ? '3D' : t.startsWith('3PS') ? '3PS' : t.startsWith('4PS') ? '4PS' : t.startsWith('4P') ? '4P' : '5P');
 
 /* NOAA solar position: altitude and azimuth in degrees (azimuth clockwise from north). */
@@ -76,9 +79,11 @@ export async function mountSite(container, site, opts = {}) {
   const stackMeshes = {}, pickables = [], mats = {};
   for (const s of site.stacks) {
     const col = TYPE_COLOURS[family(s.type)];
-    const mat = mats[s.stack] = new THREE.MeshStandardMaterial({ color: col, roughness: 0.85, emissive: 0x000000 });
+    mats[s.stack] = [];
     const group = new THREE.Group();
     for (let f = 0; f < N; f++) {
+      const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.7, emissive: 0x000000 });
+      mats[s.stack].push(mat);
       const m = extrude(s.polygon, f * SH, SH - 0.22, mat);
       m.userData = { stack: s.stack, floor: f + 1 };
       group.add(m); pickables.push(m);
@@ -108,12 +113,74 @@ export async function mountSite(container, site, opts = {}) {
     const el = document.createElement('div'); el.className = 'fpv-label site-block'; el.textContent = 'Blk ' + b.block; layer.appendChild(el);
     labels.push({ el, p: new THREE.Vector3(x - cx, TOP + 9, y - cz), block: b.block });
   }
-  // north arrow on the ground
-  const north = THREE.MathUtils.degToRad(site.northDeg);
-  const arrow = new THREE.ArrowHelper(new THREE.Vector3(Math.sin(north), 0, -Math.cos(north)), new THREE.Vector3(W / 2 - 18, 0.5, -H / 2 + 18), 14, 0x0a101b, 5, 3);
-  if (!opts.hideLabels) scene.add(arrow);
-  const nEl = document.createElement('div'); nEl.className = 'fpv-label'; nEl.textContent = 'N'; layer.appendChild(nEl);
-  labels.push({ el: nEl, p: new THREE.Vector3(W / 2 - 18 + Math.sin(north) * 18, 1, -H / 2 + 18 - Math.cos(north) * 18) });
+  /* ---------- compass ring around the site: N, E (sunrise side), S, W (sunset side), and the sun on it ---------- */
+  // An ellipse hugging the site, so it stays in view. pageDir(az) = horizontal direction of a compass bearing.
+  const deco = new THREE.Group(); scene.add(deco);
+  const EA = W / 2 + 10, EB = H / 2 + 10;
+  const pageDir = az => { const th = THREE.MathUtils.degToRad(az + site.northDeg); return new THREE.Vector3(Math.sin(th), 0, -Math.cos(th)); };
+  const onRing = (az, out = 0) => { const v = pageDir(az), t = 1 / Math.hypot(v.x / EA, v.z / EB); return v.multiplyScalar(t + out); };
+  const flat = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; deco.add(m); return m; };
+  const ellShape = (a, b2, hole) => { const sh = new THREE.Shape(); sh.absellipse(0, 0, a + 0.8, b2 + 0.8, 0, Math.PI * 2, false);
+    if (hole) { const h = new THREE.Path(); h.absellipse(0, 0, a - 0.8, b2 - 0.8, 0, Math.PI * 2, true); sh.holes.push(h); } return sh; };
+  flat(new THREE.ShapeGeometry(ellShape(EA, EB, true), 96), new THREE.MeshBasicMaterial({ color: 0x0a101b, transparent: true, opacity: 0.5 }), 0.3);
+  const tickMat = { n: new THREE.MeshBasicMaterial({ color: 0x0a101b }), e: new THREE.MeshBasicMaterial({ color: 0x2f7fd0 }), w: new THREE.MeshBasicMaterial({ color: 0xe08a10 }) };
+  for (let a = 0; a < 360; a += 15) {
+    const major = a % 90 === 0, len = major ? 10 : 4, v = pageDir(a), p0 = onRing(a, len / 2);
+    const tick = flat(new THREE.PlaneGeometry(major ? 2 : 0.9, len), a === 90 ? tickMat.e : a === 270 ? tickMat.w : tickMat.n, 0.32);
+    tick.rotation.z = -Math.atan2(v.x, -v.z); tick.position.x = p0.x; tick.position.z = p0.z;
+  }
+  for (const [a, t, c] of [[0, 'N', 'cmp-n'], [90, 'E · sunrise', 'cmp-e'], [180, 'S', 'cmp-s'], [270, 'W · sunset', 'cmp-w']]) {
+    const el = document.createElement('div'); el.className = 'fpv-label site-cmp ' + c; el.textContent = t; layer.appendChild(el);
+    labels.push({ el, p: onRing(a, 16).setY(1), always: true });
+  }
+  // the day's sweep of the sun around the ring (sunrise to sunset), blue before 1 pm and orange after
+  let sweep = null;
+  const sweepMat = [new THREE.MeshBasicMaterial({ color: 0x2f7fd0 }), new THREE.MeshBasicMaterial({ color: 0xe8901a })];
+  function drawSweep(month) {
+    if (sweep) { deco.remove(sweep); sweep.traverse(o => o.geometry && o.geometry.dispose()); }
+    sweep = new THREE.Group(); deco.add(sweep);
+    for (let t = 380; t <= 1180; t += 5) {
+      const q = sunPos(site.lat, site.lon, site.tz, month, 21, t); if (q.alt <= 0) continue;
+      const p0 = onRing(q.az, -3), dot = new THREE.Mesh(new THREE.CircleGeometry(1.1, 10), sweepMat[t < 780 ? 0 : 1]);
+      dot.rotation.x = -Math.PI / 2; dot.position.set(p0.x, 0.34, p0.z); sweep.add(dot);
+    }
+  }
+  // the sun: a glowing marker on the ring at its compass bearing, a beam towards the site, and a label
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,180,1)'); gr.addColorStop(0.3, 'rgba(255,205,70,0.95)'); gr.addColorStop(1, 'rgba(255,180,40,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, depthWrite: false, depthTest: false, transparent: true })); sunDisc.scale.set(26, 26, 1); deco.add(sunDisc);
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0.55, depthWrite: false }));
+  beam.rotation.x = -Math.PI / 2; beam.position.y = 0.36; deco.add(beam);
+  const sunEl = document.createElement('div'); sunEl.className = 'fpv-label site-sun'; layer.appendChild(sunEl);
+  const sunLabel = { el: sunEl, p: new THREE.Vector3(), always: true }; labels.push(sunLabel);
+  function placeSun(q, minutes) {
+    const up = q.alt > 0; sunDisc.visible = beam.visible = up; sunEl.style.visibility = up ? '' : 'hidden'; if (!up) return;
+    const p0 = onRing(q.az, 8); sunDisc.position.set(p0.x, 6 + Math.max(0, q.alt) * 0.35, p0.z);
+    const inner = onRing(q.az, -4), len = inner.length() * 0.62, mid = inner.clone().multiplyScalar(1 - 0.31);
+    beam.scale.set(3.2, len, 1); beam.position.x = mid.x; beam.position.z = mid.z; beam.rotation.z = -Math.atan2(inner.x, -inner.z);
+    sunLabel.p.copy(onRing(q.az, 22)).setY(14);
+    const am = minutes < 13 * 60;
+    sunEl.textContent = `☀ ${am ? 'Morning sun' : 'Afternoon sun'} · ${Math.round(q.alt)}° up`;
+    sunEl.classList.toggle('pm', !am);
+  }
+  if (opts.hideLabels) deco.visible = false;
+
+  /* ---------- colour by unit type, or by sun on each storey right now ---------- */
+  let colourMode = 'type', sunData = null;
+  function recolour() {
+    const slot = Math.max(0, Math.min(48, Math.round((state.minutes - 420) / 15)));
+    for (const s of site.stacks) {
+      const base = new THREE.Color(TYPE_COLOURS[family(s.type)]), fl = sunData && sunData.stacks[s.stack] && sunData.stacks[s.stack].floors;
+      mats[s.stack].forEach((m, f) => {
+        if (colourMode === 'sun' && fl && fl[String(f + 1)]) {
+          const v = +fl[String(f + 1)][state.month][slot] / 9;
+          m.color.copy(SUN_SHADE).lerp(SUN_LIT, Math.min(1, v * 1.6));
+        } else m.color.copy(base);
+      });
+    }
+    render();
+  }
 
   /* ---------- sun ---------- */
   const state = { month: opts.month ?? new Date().getMonth(), minutes: opts.minutes ?? 15 * 60, selected: null };
@@ -127,6 +194,9 @@ export async function mountSite(container, site, opts = {}) {
     sun.intensity = 2.4 * day;
     sun.color.setHSL(0.09, 0.55 * (1 - Math.min(1, s.alt / 40)) + 0.15, 0.62 + 0.25 * Math.min(1, s.alt / 40));
     hemi.intensity = 0.45 + 0.75 * day;
+    if (drawSweep.m !== month) { drawSweep(month); drawSweep.m = month; }
+    placeSun(s, minutes);
+    if (colourMode === 'sun') recolour();
     render();
     return s;
   }
@@ -148,11 +218,7 @@ export async function mountSite(container, site, opts = {}) {
   function select(id, fromUser) {
     state.selected = id;
     const blk = id ? site.stacks.find(s => s.stack === id).block : null;
-    for (const s of site.stacks) {
-      const m = mats[s.stack];
-      m.emissive.setHex(s.stack === id ? 0x8a5a00 : 0x000000);
-      m.opacity = 1; m.transparent = false;
-    }
+    for (const s of site.stacks) for (const m of mats[s.stack]) m.emissive.setHex(s.stack === id ? 0x6a4500 : 0x000000);
     labels.forEach(l => l.el.classList.toggle('is-on', !!l.stack && l.stack === id || !!l.block && l.block === blk));
     render();
     if (opts.onSelect) opts.onSelect(id ? site.stacks.find(s => s.stack === id) : null, fromUser);
@@ -208,6 +274,11 @@ export async function mountSite(container, site, opts = {}) {
     for (const l of labels) {
       v.copy(l.p).project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && !(far && l.stack && !l.el.classList.contains('is-on'));
+      if (l.always) {  // compass and sun labels stay inside the frame, pinned to the nearest edge
+        const show = v.z < 1 && !opts.hideLabels; l.el.style.display = show ? '' : 'none'; if (!show) continue;
+        const ew = (l.el.offsetWidth || 80) / 2 + 6, eh = (l.el.offsetHeight || 20) / 2 + 6;
+        const px = Math.min(w - ew, Math.max(ew, (v.x * .5 + .5) * w)), py = Math.min(h - eh, Math.max(eh, (-v.y * .5 + .5) * h));
+        l.el.style.transform = `translate(-50%,-50%) translate(${px}px,${py}px)`; continue; }
       l.el.style.display = vis && !opts.hideLabels ? '' : 'none';
       if (vis) l.el.style.transform = `translate(-50%,-50%) translate(${(v.x * .5 + .5) * w}px,${(-v.y * .5 + .5) * h}px)`;
     }
@@ -226,6 +297,7 @@ export async function mountSite(container, site, opts = {}) {
 
   return {
     THREE, scene, camera, controls, renderer, state, setSun, select: id => select(id, false), focusStack, home, flyover, zoom, turn, topView,
+    setColourMode(mode, data) { colourMode = mode === 'sun' ? 'sun' : 'type'; if (data) sunData = data; recolour(); },
     renderNow() { renderer.render(scene, camera); placeLabels(); },
     dispose() {
       disposed = true; cancelAnimationFrame(loopId); ro.disconnect(); controls.dispose();

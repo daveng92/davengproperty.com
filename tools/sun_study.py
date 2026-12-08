@@ -6,12 +6,12 @@ Pre-computes the sun study for a development's site model.
 
 For every stack, finds its outer walls (edges not touching another unit or a lift core),
 then for the 21st of each month, every 15 minutes from 7:00 to 19:00, checks for each wall
-at low, middle and high storeys whether the sun is in front of it and not blocked by any block
+at every storey whether the sun is in front of it and not blocked by any block
 of the development (blocks treated as plain prisms of their full height).
 
 Writes <site folder>/sun.json:
   stacks[stack] = { faces: [[azimuth, length m], ...],
-                    floors: { "1"|"mid"|"top": [12 strings of 49 digits] } }
+                    floors: { "1".."8": [12 strings of 49 digits] } }   (one per storey)
   digit = share of the stack's outer wall length in direct sun at that moment (0-9 = 0-90%+).
 Indicative only: trees, nearby buildings outside the site, balconies and ledges are ignored.
 """
@@ -47,9 +47,9 @@ def main(path):
     tree = STRtree(obstacles)
     occupied = [p.buffer(0.15) for p in obstacles]
     occ_tree = STRtree(occupied)
-    floors = {"1": 1, "mid": math.ceil(site["storeys"] / 2), "top": site["storeys"]}
+    floors = {str(f): f for f in range(1, site["storeys"] + 1)}  # every storey
     slots = [7 * 60 + 15 * k for k in range(49)]  # 7:00 .. 19:00
-    out = {"note": "Share of each stack's outer wall length in direct sun, 21st of each month, every 15 min from 7:00 to 19:00, at storey 1, middle and top. Digits 0-9.",
+    out = {"note": "Share of each stack's outer wall length in direct sun, 21st of each month, every 15 min from 7:00 to 19:00, at every storey (1 = lowest). Digits 0-9.",
            "slots": [f"{m // 60}:{m % 60:02d}" for m in slots], "floors": list(floors), "stacks": {}}
     for sid, P in polys.items():
         cs = list(P.exterior.coords)[:-1]
