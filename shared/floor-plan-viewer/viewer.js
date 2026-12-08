@@ -24,6 +24,41 @@ export const ROOM_COLOURS = {
   yard: 0xd7dbd6, utility: 0xd7dbd6, store: 0xd9d6cf, foyer: 0xe9dfcf,
   corridor: 0xebe3d6, ledge: 0xc9ccc8, planter: 0xcfd8c6, other: 0xe3ded6,
 };
+let FINISHES = null;
+function finishes(T) {
+  if (FINISHES) return FINISHES;
+  const mk = (size, metres, draw) => {
+    const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / metres, 1 / metres); t.anisotropy = 4;
+    if ('colorSpace' in t) t.colorSpace = T.SRGBColorSpace; return t;
+  };
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const veins = (g, s, n, col) => { for (let i = 0; i < n; i++) { g.strokeStyle = col(rnd()); g.lineWidth = 0.5 + rnd() * 2.2; g.beginPath();
+    let x = rnd() * s, y = rnd() * s; g.moveTo(x, y); for (let k = 0; k < 14; k++) { x += (rnd() - 0.3) * s * 0.12; y += (rnd() - 0.5) * s * 0.09; g.lineTo(x, y); } g.stroke(); } };
+  const clouds = (g, s, n, col) => { for (let i = 0; i < n; i++) { const x = rnd() * s, y = rnd() * s, r = s * (0.05 + rnd() * 0.2);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col(rnd())); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); } };
+  FINISHES = {
+    // 600 x 1200 mm light stone porcelain tiles (texture = 1.2 m square: two tiles)
+    stone: mk(512, 1.2, (g, s) => { g.fillStyle = '#dcd7cf'; g.fillRect(0, 0, s, s);
+      clouds(g, s, 40, v => `rgba(${v < .5 ? '255,255,255' : '170,162,150'},0.10)`); veins(g, s, 10, v => `rgba(150,140,128,${0.05 + v * 0.08})`);
+      g.strokeStyle = 'rgba(120,112,100,0.45)'; g.lineWidth = 1.2; g.strokeRect(0.5, 0.5, s / 2 - 1, s - 1); g.strokeRect(s / 2 + 0.5, 0.5, s / 2 - 1, s - 1); }),
+    // light oak planks 180 mm wide (texture = 1.44 m square)
+    oak: mk(512, 1.44, (g, s) => { const pw = s / 8;
+      for (let i = 0; i < 8; i++) { const base = 196 + Math.round((rnd() - 0.5) * 18); g.fillStyle = `rgb(${base},${base - 26},${base - 60})`; g.fillRect(i * pw, 0, pw, s);
+        for (let k = 0; k < 9; k++) { g.strokeStyle = `rgba(120,85,45,${0.05 + rnd() * 0.08})`; g.lineWidth = 0.6 + rnd(); const x = i * pw + rnd() * pw; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 4, s / 3, x - 4, s * 2 / 3, x + 2, s); g.stroke(); }
+        g.fillStyle = 'rgba(90,60,30,0.35)'; g.fillRect(i * pw, 0, 1.2, s); const j = rnd() * s; g.fillRect(i * pw, j, pw, 1.2); } }),
+    // grey marble 600 mm tiles, floor
+    marble: mk(512, 1.2, (g, s) => { g.fillStyle = '#c9c4bd'; g.fillRect(0, 0, s, s);
+      clouds(g, s, 50, v => `rgba(${v < .5 ? '240,238,234' : '140,134,126'},0.16)`); veins(g, s, 18, v => `rgba(${v < .5 ? '250,250,248' : '110,104,98'},${0.12 + v * 0.15})`);
+      g.strokeStyle = 'rgba(100,95,90,0.35)'; g.lineWidth = 1; for (let i = 0; i <= 2; i++) { g.beginPath(); g.moveTo(i * s / 2, 0); g.lineTo(i * s / 2, s); g.stroke(); g.beginPath(); g.moveTo(0, i * s / 2); g.lineTo(s, i * s / 2); g.stroke(); } }),
+    // grey marble large slabs on bathroom walls
+    marbleWall: mk(512, 1.6, (g, s) => { g.fillStyle = '#cfcac3'; g.fillRect(0, 0, s, s);
+      clouds(g, s, 60, v => `rgba(${v < .5 ? '245,243,240' : '135,128,120'},0.15)`); veins(g, s, 22, v => `rgba(${v < .5 ? '252,252,250' : '105,100,94'},${0.12 + v * 0.16})`); }),
+    // balcony: grey timber-look tiles
+    deck: mk(256, 1.2, (g, s) => { const pw = s / 6; for (let i = 0; i < 6; i++) { const b = 150 + Math.round((rnd() - .5) * 16); g.fillStyle = `rgb(${b},${b - 8},${b - 18})`; g.fillRect(0, i * pw, s, pw); g.fillStyle = 'rgba(60,50,40,0.4)'; g.fillRect(0, i * pw, s, 1); } }),
+  };
+  return FINISHES;
+}
 const WALL = 0xf6f3ee, WALL_TOP = 0x3b4150, GLASS = 0x9fc3d9, FRAME = 0x6b7280;
 
 export function webglAvailable() {
@@ -120,13 +155,20 @@ export async function mountViewer(container, geo, opts = {}) {
   plate.receiveShadow = true;
   root.add(plate);
 
+  /* finishes after the developer's interior design ("Serene Sanctuary"): light stone tiles in living areas and kitchen,
+     light oak in bedrooms, grey marble in bathrooms. Illustrative only. */
+  const FIN = finishes(THREE);
+  const finishFor = kind => ({ bedroom: FIN.oak, master: FIN.oak, study: FIN.oak, bath: FIN.marble, balcony: FIN.deck })[kind]
+    || (['living', 'dining', 'kitchen', 'foyer', 'corridor', 'other'].includes(kind) ? FIN.stone : null);
   const floors = [];
   for (const room of geo.rooms) {
     const shape = new THREE.Shape(room.polygon.map(([x, y]) => new THREE.Vector2(x, -y)));
     const g = new THREE.ShapeGeometry(shape);
     g.rotateX(-Math.PI / 2);
     const colour = ROOM_COLOURS[room.kind] ?? ROOM_COLOURS.other;
-    const mat = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.92, emissive: 0x000000 });
+    const fin = finishFor(room.kind);
+    const mat = fin ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: fin, roughness: room.kind === 'bath' ? 0.35 : 0.7, emissive: 0x000000 })
+      : new THREE.MeshStandardMaterial({ color: colour, roughness: 0.92, emissive: 0x000000 });
     const m = new THREE.Mesh(g, mat);
     m.position.y = room.kind === 'balcony' || room.kind === 'ledge' || room.kind === 'yard' ? -0.02 : 0;
     m.receiveShadow = true;
@@ -137,11 +179,51 @@ export async function mountViewer(container, geo, opts = {}) {
     floors.push(m);
   }
 
+  // marble wall cladding inside bathrooms (skips the stretches where a door or opening is)
+  const cladMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: FIN.marbleWall, roughness: 0.3 });
+  const clad = new THREE.Group(); root.add(clad);
+  const openings = (geo.gaps || []).filter(g => g.kind === 'door' || g.kind === 'opening' || g.kind === 'sliding');
+  function buildClad(top) {
+    clad.clear();
+    for (const room of geo.rooms) {
+      if (room.kind !== 'bath') continue;
+      const P = room.polygon, n = P.length;
+      const pip = (x, y) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+      for (let i = 0; i < n; i++) {
+        const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 0.15) continue;
+        const ux = dx / L, uy = dy / L;
+        // stretches of this edge covered by a door/opening (gap line parallel and within 0.25 m)
+        const cuts = [];
+        for (const g of openings) {
+          const gx = g.b[0] - g.a[0], gy = g.b[1] - g.a[1], gl = Math.hypot(gx, gy); if (gl < 0.1) continue;
+          if (Math.abs((gx * ux + gy * uy) / gl) < 0.95) continue;
+          const off = Math.abs((g.a[0] - a[0]) * uy - (g.a[1] - a[1]) * ux); if (off > 0.25) continue;
+          const t1 = (g.a[0] - a[0]) * ux + (g.a[1] - a[1]) * uy, t2 = (g.b[0] - a[0]) * ux + (g.b[1] - a[1]) * uy;
+          cuts.push([Math.min(t1, t2) - 0.03, Math.max(t1, t2) + 0.03]);
+        }
+        cuts.sort((p, q) => p[0] - q[0]);
+        const parts = []; let t = 0;
+        for (const [c0, c1] of cuts) { if (c0 > t) parts.push([t, Math.min(c0, L)]); t = Math.max(t, c1); }
+        if (t < L) parts.push([t, L]);
+        let nx = -uy, ny = ux;  // inward normal: flip if it points out of the room
+        { const mx0 = a[0] + dx / 2 + nx * 0.05, my0 = a[1] + dy / 2 + ny * 0.05; if (!pip(mx0, my0)) { nx = -nx; ny = -ny; } }
+        for (const [t0, t1] of parts) {
+          const w = t1 - t0; if (w < 0.08) continue;
+          const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, top), cladMat);
+          const mx = a[0] + ux * (t0 + w / 2) + nx * 0.006, my = a[1] + uy * (t0 + w / 2) + ny * 0.006;
+          pl.position.set(mx, top / 2, my);
+          pl.rotation.y = Math.atan2(nx, ny);
+          pl.receiveShadow = true; clad.add(pl);
+        }
+      }
+    }
+  }
+
   const wallMat = new THREE.MeshStandardMaterial({ color: WALL, roughness: 0.85 });
   const topMat = new THREE.MeshStandardMaterial({ color: WALL_TOP, roughness: 0.7 });
   const glassMat = new THREE.MeshStandardMaterial({ color: GLASS, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.35 });
   const frameMat = new THREE.MeshStandardMaterial({ color: FRAME, roughness: 0.6 });
-  const doorMat = new THREE.MeshStandardMaterial({ color: 0xb08d63, roughness: 0.7 });
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0x6e5d4f, roughness: 0.6 });
   const wallsGroup = new THREE.Group();
   root.add(wallsGroup);
 
@@ -149,6 +231,7 @@ export async function mountViewer(container, geo, opts = {}) {
     wallsGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     wallsGroup.clear();
     const top = state.walls === 'low' ? LOW : H, cutTop = top;
+    buildClad(top);
     (geo.walls || []).forEach((w, wi) => {
       const t = w.thickness ?? (w.kind === 'external' ? 0.2 : 0.1);
       const wallTop = w.kind === 'parapet' ? Math.min(w.height ?? 1.1, top) : Math.min(w.height ?? H, top);
@@ -588,6 +671,8 @@ export async function mountViewer(container, geo, opts = {}) {
         }
         return [...hit];
       },
+      /* video aid: place the walker exactly (plan metres, radians); no collision check */
+      pose(x, y, yaw, pitch = walk.pitch) { if (!walk.on) return; Object.assign(walk, { x, y, yaw, pitch, target: null }); placeWalkCamera(); },
       where() { return { x: walk.x, y: walk.y, yaw: walk.yaw, room: walk.room ? walk.room.id : null }; },
     },
     focusRoom,

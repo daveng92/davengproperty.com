@@ -49,8 +49,15 @@ function lib(T) {
   const tx = {
     oak: wood('#c9a77f', '120,80,40'), walnut: wood('#7b5739', '40,22,10'),
     linen: weave('#f1ede6', '255,255,255'), sofa: weave('#8e8a84', '255,255,255'),
-    sage: weave('#a9b39d', '255,255,255'), charcoal: weave('#4c4f54', '255,255,255'),
+    sage: weave('#cdc6bb', '255,255,255'), charcoal: weave('#4c4f54', '255,255,255'),
     rug: weave('#d8cdbb', '255,255,255'), rattan: weave('#b08d5e', '60,40,20'),
+    kitwood: wood('#7d6d5f', '40,30,22'),          // warm grey-brown wood grain (kitchen and storage cabinets)
+    quartzV: tex((g, s) => { g.fillStyle = '#e4e0da'; g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 8; i++) { g.strokeStyle = `rgba(150,142,132,${0.1 + rnd() * 0.15})`; g.lineWidth = 0.6 + rnd() * 1.5; g.beginPath(); let x = rnd() * s, y = rnd() * s; g.moveTo(x, y);
+        for (let k = 0; k < 10; k++) { x += (rnd() - 0.3) * 40; y += (rnd() - 0.5) * 30; g.lineTo(x, y); } g.stroke(); } }, 256, 1),
+    stoneWall: tex((g, s) => { g.fillStyle = '#c8c3bb'; g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 30; i++) { const x = rnd() * s, y = rnd() * s, r = 20 + rnd() * 60, gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, `rgba(${rnd() < .5 ? '235,232,228' : '150,143,135'},0.25)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); } }, 256, 1),
   };
   const cache = new Map();
   const M = (key, p) => { if (!cache.has(key)) cache.set(key, new T.MeshStandardMaterial(p)); return cache.get(key); };
@@ -64,7 +71,7 @@ function lib(T) {
     charcoal: M('charcoal', { color: 0xffffff, map: tx.charcoal, roughness: 0.95 }),
     rug: M('rug', { color: 0xffffff, map: tx.rug, roughness: 1 }),
     rattan: M('rattan', { color: 0xffffff, map: tx.rattan, roughness: 0.9 }),
-    cushion: M('cushion', { color: 0xc8974a, roughness: 0.9 }), cushion2: M('cushion2', { color: 0xb86b4b, roughness: 0.9 }),
+    cushion: M('cushion', { color: 0x8c8073, roughness: 0.9 }), cushion2: M('cushion2', { color: 0xa98f74, roughness: 0.9 }),
     lacquer: M('lacquer', { color: 0xeeebe5, roughness: 0.45 }), greige: M('greige', { color: 0xd6cfc4, roughness: 0.5 }),
     quartz: M('quartz', { color: 0xe9e6e1, roughness: 0.25 }), ceramic: M('ceramic', { color: 0xfcfcfb, roughness: 0.12 }),
     steel: M('steel', { color: 0xc5c9ce, roughness: 0.28, metalness: 0.75 }), chrome: M('chrome', { color: 0xe6e8eb, roughness: 0.12, metalness: 0.95 }),
@@ -74,6 +81,12 @@ function lib(T) {
     mirror: M('mirror', { color: 0xdfe8ee, roughness: 0.03, metalness: 0.9 }),
     leaf: M('leaf', { color: 0x58764a, roughness: 0.85 }), leaf2: M('leaf2', { color: 0x6d8d58, roughness: 0.85 }),
     pot: M('pot', { color: 0xb5876a, roughness: 0.8 }), shade: M('shade', { color: 0xf3ead8, roughness: 0.9, emissive: 0x332a18 }),
+    kitwood: M('kitwood', { color: 0xffffff, map: tx.kitwood, roughness: 0.55 }),
+    charcoalMatte: M('charcoalMatte', { color: 0x46464a, roughness: 0.6 }),
+    quartzV: M('quartzV', { color: 0xffffff, map: tx.quartzV, roughness: 0.22 }),
+    stoneWall: M('stoneWall', { color: 0xffffff, map: tx.stoneWall, roughness: 0.35 }),
+    taupe: M('taupe', { color: 0x6e6962, roughness: 0.5 }),
+    robeDoor: M('robeDoor', { color: 0xb3b4aa, roughness: 0.6 }), robeFrame: M('robeFrame', { color: 0x5b5b57, roughness: 0.5 }),
     water: M('water', { color: 0xd5e7ef, roughness: 0.05, metalness: 0.1 }), book: M('book', { color: 0x6b7d8c, roughness: 0.8 }),
     book2: M('book2', { color: 0xd9c9a3, roughness: 0.8 }), gap: M('gap', { color: 0x9c958b, roughness: 0.8 }),
   };
@@ -159,19 +172,27 @@ export function buildFurniture(T, item, opts = {}) {
       break;
     }
     case 'wardrobe': {
-      const H = Math.min(item.h ?? 2.2, cap);
-      bx(w, 0.08, d - 0.04, L.gap, 0, 0, -0.01);                              // plinth
-      rb(w, H - 0.08, d - 0.02, 0.008, L.greige, 0, 0.08, -0.01);
-      const n = Math.max(2, Math.round(w / 0.5));
-      doors(w - 0.02, H - 0.1, 0.09, d / 2 - 0.009, n, L.lacquer, true, Math.min(H - 0.5, 0.95));
+      // full-height sliding wardrobe: pale grey-green doors in a dark grey frame (developer's interior design)
+      const H = Math.min(item.h ?? 2.4, cap);
+      rb(w, H, d - 0.02, 0.006, L.robeFrame, 0, 0, -0.01);
+      const n = w > 1.3 ? 2 : 1, pw = (w - 0.06) / n;
+      for (let i = 0; i < n; i++) {
+        const x = -w / 2 + 0.03 + pw * (i + 0.5), z = d / 2 - 0.01 - (i % 2) * 0.025;
+        bx(pw + (n > 1 ? 0.02 : 0) - 0.004, H - 0.08, 0.02, L.robeDoor, x, 0.04, z);
+        bx(0.012, Math.min(0.9, H - 0.4), 0.004, L.robeFrame, x + (i === 0 ? pw / 2 - 0.04 : -pw / 2 + 0.04), Math.min(0.55, H * 0.25), z + 0.012); // recessed pull
+      }
       break;
     }
     case 'shoe-cabinet': {
-      const H = Math.min(item.h ?? 1.0, cap);
-      legs(w, d, 0.12, L.black, 0.012, 0.04);
-      rb(w, H - 0.12, d, 0.01, L.oak, 0, 0.12, 0);
-      doors(w - 0.02, H - 0.15, 0.13, d / 2 + 0.002, Math.max(2, Math.round(w / 0.45)), L.oak, true, 0.12 + (H - 0.15) / 2 - 0.08);
-      const v = cyl(0.04, 0.05, 0.22, L.ceramic, w / 2 - 0.15, H, 0, 14); v.scale.x = 1;
+      // dining storage cabinet with quartz countertop and stone back panel (4- and 5-bedroom units in the deck)
+      const H = Math.min(item.h ?? 0.9, cap);
+      bx(w - 0.02, 0.08, d - 0.04, L.gap, 0, 0, -0.01);
+      bx(w, H - 0.08, d - 0.01, L.kitwood, 0, 0.08, 0);
+      doors(w - 0.01, H - 0.1, 0.09, d / 2 + 0.002, Math.max(2, Math.round(w / 0.45)), L.kitwood, false);
+      rb(w + 0.01, 0.025, d + 0.01, 0.005, L.quartzV, 0, H, 0);
+      if (cap > 2.0) { bx(w, 0.6, 0.015, L.stoneWall, 0, H + 0.025, -d / 2 + 0.008); bx(w, 0.6, d - 0.05, L.kitwood, 0, H + 0.625, -0.025);
+        bx(w, 0.02, d * 0.8, L.kitwood, 0, H + 0.33, -d * 0.1); }
+      cyl(0.05, 0.05, 0.2, L.black, w / 2 - 0.2, H + 0.025, 0, 14);   // coffee machine-ish
       break;
     }
     case 'sofa-2': case 'sofa-3': case 'armchair': {
@@ -240,40 +261,46 @@ export function buildFurniture(T, item, opts = {}) {
       break;
     }
     case 'kitchen-run': {
-      const H = 0.9, base = 0.1;
-      bx(w - 0.02, base, d - 0.06, L.gap, 0, 0, -0.03);                                  // kick plate
-      bx(w, H - base - 0.04, d - 0.02, L.greige, 0, base, -0.01);
-      const n = Math.max(2, Math.round(w / 0.6));
-      doors(w - 0.01, H - base - 0.05, base, d / 2 - 0.01, n, L.lacquer, true, H - 0.16);
-      rb(w + 0.02, 0.04, d + 0.03, 0.006, L.quartz, 0, H - 0.04, 0.005);                // worktop
-      // sink (right) with tap, hob (left)
-      const hasHob = w >= 1.0, sinkX = hasHob ? w / 2 - Math.min(0.45, w * 0.22) : 0;
-      bx(0.5, 0.004, 0.38, L.steel, sinkX, H, 0.03); bx(0.44, 0.003, 0.32, L.M('basin', { color: 0x7d8288, roughness: 0.3, metalness: 0.6 }), sinkX, H + 0.003, 0.03);
-      cyl(0.016, 0.02, 0.28, L.chrome, sinkX, H, -d / 2 + 0.07, 10);
-      const sp = bx(0.022, 0.022, 0.2, L.chrome, sinkX, H + 0.27, -d / 2 + 0.16); sp.rotation.x = 0.25;
-      if (hasHob) {
-        const hx = -w / 2 + Math.min(0.5, w * 0.25);
-        bx(0.58, 0.006, 0.5, L.glassHob, hx, H, 0.0);
-        for (const [ox, oz, r] of [[-0.14, -0.1, 0.09], [0.14, -0.1, 0.07], [-0.14, 0.12, 0.07], [0.14, 0.12, 0.1]]) {
-          const ring = mesh(new T.TorusGeometry(r, 0.004, 6, 28), L.ring, hx + ox, H + 0.008, oz); ring.rotation.x = Math.PI / 2;
+      // per the developer's kitchen images: wood-grain upper cabinets, charcoal lower drawers, light quartz top,
+      // stone backsplash, black glass gas hob, built-in oven, black telescopic hood, stainless undermount sink
+      const H = 0.88, base = 0.1;
+      bx(w - 0.02, base, d - 0.06, L.black, 0, 0, -0.03);
+      bx(w, H - base - 0.03, d - 0.02, L.charcoalMatte, 0, base, -0.01);
+      const hasHob = w >= 1.0, sinkX = hasHob ? w / 2 - Math.min(0.45, w * 0.22) : 0, hx = -w / 2 + Math.min(0.5, w * 0.25);
+      const n = Math.max(2, Math.round(w / 0.6)), dw2 = (w - 0.01) / n;
+      for (let i = 0; i < n; i++) {               // drawer fronts, two per bay, with handle-less grooves
+        const x = -w / 2 + dw2 * (i + 0.5);
+        if (hasHob && Math.abs(x - hx) < dw2 / 2) {   // built-in oven below the hob
+          bx(dw2 - 0.008, 0.5, 0.02, L.black, x, base + 0.12, d / 2 - 0.01); bx(dw2 - 0.08, 0.3, 0.004, L.screen, x, base + 0.2, d / 2 + 0.002);
+          bx(dw2 - 0.1, 0.015, 0.03, L.chrome, x, base + 0.56, d / 2 + 0.01); continue;
         }
-        if (item.upper !== false && cap > 2.2) { // cooker hood
-          rb(0.6, 0.08, 0.48, 0.01, L.steel, hx, 1.62, -d / 2 + 0.24); bx(0.26, 0.6, 0.22, L.steel, hx, 1.7, -d / 2 + 0.11);
+        bx(dw2 - 0.008, 0.36, 0.02, L.charcoalMatte, x, base + 0.005, d / 2 - 0.01);
+        bx(dw2 - 0.008, H - base - 0.43, 0.02, L.charcoalMatte, x, base + 0.375, d / 2 - 0.01);
+      }
+      rb(w + 0.02, 0.03, d + 0.03, 0.005, L.quartzV, 0, H - 0.03, 0.005);
+      if (cap > 1.5) bx(w, Math.min(0.6, cap - H), 0.012, L.stoneWall, 0, H, -d / 2 + 0.006);    // backsplash
+      bx(0.5, 0.004, 0.38, L.steel, sinkX, H, 0.03); bx(0.44, 0.003, 0.32, L.M('basin', { color: 0x7d8288, roughness: 0.3, metalness: 0.6 }), sinkX, H + 0.003, 0.03);
+      cyl(0.016, 0.02, 0.3, L.chrome, sinkX, H, -d / 2 + 0.07, 10);
+      const sp = bx(0.022, 0.022, 0.2, L.chrome, sinkX, H + 0.28, -d / 2 + 0.16); sp.rotation.x = 0.25;
+      if (hasHob) {
+        bx(0.72, 0.008, 0.48, L.glassHob, hx, H, 0.0);
+        for (const [ox, r] of [[-0.18, 0.08], [0.18, 0.08]]) {
+          const ring = mesh(new T.TorusGeometry(r, 0.008, 6, 28), L.ring, hx + ox, H + 0.012, 0); ring.rotation.x = Math.PI / 2;
+          cyl(r * 0.45, r * 0.45, 0.02, L.black, hx + ox, H + 0.008, 0, 20);
         }
       }
       if (item.upper !== false && cap > 2.2) {
-        const segs = hasHob ? [[-w / 2, -w / 2 + Math.max(0, w * 0.25 - 0.3)], [-w / 2 + Math.min(0.5, w * 0.25) + 0.32, w / 2]] : [[-w / 2, w / 2]];
-        for (const [x0, x1] of segs) { const sw = x1 - x0; if (sw < 0.3) continue;
-          const cx = (x0 + x1) / 2; bx(sw, 0.72, 0.34, L.greige, cx, 1.45, -d / 2 + 0.17);
-          const k = Math.max(1, Math.round(sw / 0.5)); for (let i = 0; i < k; i++) bx(sw / k - 0.006, 0.71, 0.016, L.lacquer, x0 + sw / k * (i + 0.5), 1.455, -d / 2 + 0.345);
-        }
+        if (hasHob) bx(0.72, 0.06, 0.32, L.black, hx, 1.48, -d / 2 + 0.16);   // telescopic hood, flush under the cabinets
+        bx(w, 0.7, 0.34, L.kitwood, 0, 1.54, -d / 2 + 0.17);
+        const k = Math.max(2, Math.round(w / 0.5)); for (let i = 0; i < k; i++) bx(w / k - 0.006, 0.69, 0.016, L.kitwood, -w / 2 + w / k * (i + 0.5), 1.545, -d / 2 + 0.345);
+        if (cap > 2.6) bx(w, 0.4, 0.34, L.kitwood, 0, 2.24, -d / 2 + 0.17);
       }
       break;
     }
     case 'fridge': {
       const H = Math.min(1.85, cap);
-      rb(w, H, d, 0.03, L.steel, 0, 0, 0);
-      bx(w - 0.02, 0.006, 0.006, L.black, 0, H * 0.62, d / 2);                           // door split
+      rb(w, H, d, 0.03, L.black, 0, 0, 0);                                                // black fridge (not provided by the developer)
+      bx(w - 0.02, 0.006, 0.006, L.gap, 0, H * 0.62, d / 2);                             // door split
       for (const y of [H * 0.66, H * 0.3]) bx(0.025, Math.min(0.42, H * 0.25), 0.03, L.chrome, -w / 2 + 0.06, y, d / 2 + 0.02);
       break;
     }
@@ -286,7 +313,15 @@ export function buildFurniture(T, item, opts = {}) {
       break;
     }
     case 'wc': {
-      // pedestal, bowl, seat, cistern against the wall (-z)
+      if (/^m|jm/.test(item.room || '')) {   // master bath: wall-hung WC with concealed cistern and flush plate
+        bx(0.5, Math.min(1.1, cap), 0.18, L.stoneWall, 0, 0, -d / 2 + 0.09);
+        bx(0.22, 0.14, 0.006, L.chrome, 0, Math.min(0.95, cap - 0.2), -d / 2 + 0.183);
+        ell(0.18, 0.13, 0.27, L.ceramic, 0, 0.34, 0.02);
+        rb(0.36, 0.1, 0.2, 0.05, L.ceramic, 0, 0.3, -d / 2 + 0.25);
+        const seat = mesh(new T.TorusGeometry(0.15, 0.03, 10, 28), L.ceramic, 0, 0.44, 0.04); seat.rotation.x = Math.PI / 2; seat.scale.set(1, 1.35, 1);
+        break;
+      }
+      // common bath: close-coupled floor-mounted WC
       rb(0.24, 0.3, 0.34, 0.08, L.ceramic, 0, 0, 0.02);
       ell(0.19, 0.12, 0.26, L.ceramic, 0, 0.32, 0.06);
       const seat = mesh(new T.TorusGeometry(0.15, 0.03, 10, 28), L.ceramic, 0, 0.42, 0.07); seat.rotation.x = Math.PI / 2; seat.scale.set(1, 1.35, 1);
@@ -296,15 +331,19 @@ export function buildFurniture(T, item, opts = {}) {
       break;
     }
     case 'vanity': {
-      rb(w, 0.5, d, 0.01, L.oak, 0, 0.32, 0);                                         // wall-hung cabinet
-      doors(w - 0.02, 0.46, 0.34, d / 2 + 0.002, Math.max(1, Math.round(w / 0.45)), L.oak, true, 0.6);
-      rb(w + 0.01, 0.03, d + 0.01, 0.008, L.quartz, 0, 0.82, 0);
-      const bw = Math.min(0.48, w - 0.16);
-      rb(bw, 0.13, Math.min(0.36, d - 0.08), 0.06, L.ceramic, 0, 0.85, 0.02);          // vessel basin
-      bx(bw - 0.06, 0.004, Math.min(0.3, d - 0.14), L.water, 0, 0.975, 0.02);
-      cyl(0.014, 0.018, 0.22, L.chrome, 0, 0.85, -d / 2 + 0.06, 10);
-      bx(0.02, 0.02, 0.14, L.chrome, 0, 1.05, -d / 2 + 0.12);
-      if (cap > 1.9) bx(Math.min(w, 0.9), 0.75, 0.02, L.mirror, 0, 1.1, -d / 2 + 0.012);   // mirror on the wall
+      // wall-hung taupe cabinet, light quartz top with undermount basin, mirror cabinet above (developer's bathroom images)
+      bx(w, 0.42, d, L.taupe, 0, 0.4, 0);
+      bx(w - 0.01, 0.004, 0.004, L.robeFrame, 0, 0.61, d / 2 + 0.001);
+      rb(w + 0.01, 0.03, d + 0.01, 0.006, L.quartzV, 0, 0.82, 0);
+      const bw = Math.min(0.46, w - 0.18);
+      bx(bw, 0.004, Math.min(0.32, d - 0.12), L.M('sink', { color: 0xf6f6f4, roughness: 0.15 }), 0, 0.851, 0.02);
+      cyl(0.014, 0.018, 0.2, L.chrome, 0, 0.85, -d / 2 + 0.06, 10);
+      bx(0.02, 0.02, 0.13, L.chrome, 0, 1.03, -d / 2 + 0.11);
+      if (cap > 1.9) {
+        const mw = Math.min(w, 0.8);
+        bx(mw, 0.75, 0.14, L.taupe, 0, 1.15, -d / 2 + 0.07);
+        bx(mw - 0.02, 0.73, 0.004, L.mirror, 0, 1.16, -d / 2 + 0.142);
+      }
       break;
     }
     case 'shower': {
