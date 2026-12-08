@@ -65,13 +65,17 @@ await test('Wynwood Grand: accuracy safeguards', async () => {
   ok(byLabel['Number of homes'] && /^430/.test(byLabel['Number of homes'].value) && !byLabel['Number of homes'].tbc, '430 homes shown as developer-confirmed');
   ok(byLabel['Blocks'] && !byLabel['Blocks'].tbc && /14 blocks/.test(byLabel['Blocks'].value), '14 blocks shown as developer-confirmed');
   ok(byLabel['Developer'] && !byLabel['Developer'].tbc && /CDL Divine/.test(byLabel['Developer'].value) && !byLabel['Tenure'].tbc && /25,207\.2 sq m/.test(byLabel['Site area'].value) && !byLabel['Site area'].tbc, 'developer, tenure and site area confirmed from the HDB land sale record');
-  ok(byLabel['District'] && byLabel['District'].tbc, 'facts only from portals and marketing pages still carry "To be confirmed"');
+  ok(byLabel['District'] && !byLabel['District'].tbc && byLabel['Expected vacant possession'] && /28 February 2032/.test(byLabel['Expected vacant possession'].value), 'district and vacant possession date from the developer briefing deck');
+  ok(byLabel['Car park'] && /352 lots/.test(byLabel['Car park'].value) && /24 November 2025/.test(byLabel['Tenure'].value), 'car park and lease start from the developer briefing deck');
   ok(/to be confirmed/i.test(await page.innerText('.nl-preview')), 'launch dates from a marketing page are flagged to be confirmed');
   ok(!byLabel['Expected TOP'], 'pending fact (expected TOP) is hidden');
   ok(!/\$\s?\d/.test(text), 'no prices shown');
-  ok(/not the developer's official website/i.test(text), 'not-the-developer disclosure');
+  ok(!/direct developer|developer'?s sales team|official (web)?site|independent agent/i.test(text), 'page does not claim to be the developer or its sales team, and has no "independent agent" wording');
+  ok(/subject to change without prior notice/i.test(text) && /do not depict the actual unit/i.test(text), 'disclaimer: subject to change, does not depict the actual unit');
   ok(/R069350A/.test(text) && /L3008899K/.test(text) && /Huttons Asia Pte Ltd/.test(text), 'agent CEA number, agency and licence shown');
-  ok(/Salesperson Registration Number/.test(text) && /Estate Agent Licence Number/.test(text), 'CEA wording for registration and licence numbers');
+  const foot = await page.innerText('footer');
+  ok(/Dave Ng/.test(foot) && /CEA Registration No\. R069350A/.test(foot) && /Huttons Asia Pte Ltd/.test(foot) && /Estate Agent Licence No\. L3008899K/.test(foot) && /\+65 8370 5070/.test(foot), 'footer: name, CEA registration, agency and licence, contact number');
+  ok(!(await page.$('#agent')) && !(await page.$('img[src*="agent-dave-ng"]')), 'no agent section or agent photos on the page');
   const chips = await page.$$eval('.fp-chip', cs => cs.map(c => c.dataset.unit));
   ok(chips.join() === '3D1,3PS1,3PS2,4P1,4P2,4PS1,4PS2,5P1', 'all 8 official unit types listed: ' + chips.join());
   const with3d = await page.$$eval('.fp-chip .fp-3d', cs => cs.map(c => c.closest('.fp-chip').dataset.unit));
@@ -243,9 +247,7 @@ await test('Wynwood Grand: intro flyover video and agent photo', async () => {
   ok(/indicative 3D site model/.test(await page.innerText('.nl-intro-video')) && /Not an artist/.test(await page.innerText('.nl-intro-video')), 'video caption says what it is');
   const head = await page.evaluate(() => fetch('/projects/wynwood-grand/marketing/flyover.mp4').then(r => r.ok));
   ok(head, 'video file served');
-  ok(await page.$('img.nl-brand-av[src$="agent-dave-ng-avatar.webp"]'), 'header shows Dave\'s photo');
-  ok(await page.$('.nl-hero-agent img'), 'hero shows Dave\'s photo');
-  ok(await page.evaluate(() => { const im = [...document.querySelectorAll('img[src*="agent-dave-ng"]')].filter(i => i.alt !== ''); return im.length >= 2 && im.every(i => i.alt.includes('Dave Ng')); }), 'agent photos have alt text (header icon is decorative)');
+  ok(await page.$('.nl-hero-img[src*="aqua-sanctuary"]') && /Artist's impression/.test(await page.innerText('.nl-hero-credit')), 'hero uses the developer artist\'s impression with a credit');
   await page.locator('#nl-video').scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
   ok((await page.evaluate(() => window.__nlEvents.map(e => e.event))).includes('intro_video_viewed'), 'video view event when it comes on screen');
   ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
@@ -258,7 +260,38 @@ await test('Wynwood Grand: release build is blocked until approvals', async () =
   catch (e) { out = String(e.stdout); }
   ok(/RELEASE BLOCKED/.test(out) && /not yet approved by the agent/.test(out), 'release refuses models without the agent\'s approval');
   ok(/site model and sun study not yet approved/.test(out), 'release refuses the site model and sun study without approval');
+  ok(/not cleared for public use/.test(out), 'release refuses the developer briefing images until cleared');
   execSync('python3 tools/build_project_page.py wynwood-grand', { stdio: 'pipe' }); // restore review build
+});
+
+await test('Wynwood Grand: artist impressions, location map and interiors', async () => {
+  const { page, ctx, errors } = await open('/wynwood-grand/');
+  const btns = await page.$$eval('.nl-fac-btn', bs => bs.map(b => b.dataset.cap));
+  ok(btns.length >= 12 && ['Culinary Pavilion', 'Gourmet Pavilion', '50 m Lap Pool', 'Water Lily Play', 'Arrival Water Court', 'Gymnasium'].every(n => btns.includes(n)), 'facilities with an artist\'s impression are marked (' + btns.length + ')');
+  const cul = page.locator('.nl-fac-btn', { hasText: 'Culinary Pavilion' });
+  await cul.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200); await cul.hover(); await page.waitForTimeout(300);
+  ok(!(await page.$eval('#nl-peek', e => e.hidden)) && /culinary-pavilion-sm/.test(await page.$eval('#nl-peek img', i => i.src)), 'hovering a facility shows a preview');
+  await cul.click(); await page.waitForTimeout(300);
+  ok(!(await page.$eval('#nl-lb', e => e.hidden)) && /culinary-pavilion\.webp/.test(await page.$eval('#nl-lb-img', i => i.src)) && /Culinary Pavilion/.test(await page.innerText('#nl-lb')), 'clicking opens the full artist\'s impression with its name');
+  ok(await page.evaluate(() => fetch(document.querySelector('#nl-lb-img').src).then(r => r.ok)), 'image file served');
+  await page.keyboard.press('Escape'); ok(await page.$eval('#nl-lb', e => e.hidden), 'Escape closes it');
+  // location map
+  await page.locator('#nl-lmap').scrollIntoViewIfNeeded();
+  await page.click('[data-lm="in"]'); await page.click('[data-lm="right"]'); await page.waitForTimeout(300);
+  let v = await page.evaluate(() => ({ ...window.__nlMap }));
+  ok(v.s > 1.3 && v.r === 45, 'map zooms and rotates with the buttons');
+  const bx = await (await page.$('#nl-lmap')).boundingBox();
+  await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await page.mouse.down(); await page.mouse.move(bx.x + bx.width / 2 + 80, bx.y + bx.height / 2 + 30, { steps: 5 }); await page.mouse.up();
+  await page.mouse.wheel(0, -300); await page.waitForTimeout(200);
+  const v2 = await page.evaluate(() => ({ ...window.__nlMap }));
+  ok(Math.abs(v2.x - v.x) > 40 && v2.s > v.s, 'map drags and wheel-zooms');
+  await page.click('[data-lm="reset"]'); v = await page.evaluate(() => ({ ...window.__nlMap }));
+  ok(v.s === 1 && v.r === 0 && v.x === 0, 'reset returns the map');
+  ok(/Woodlands South MRT Station/.test(await page.innerText('#location')) && /Innova Primary School/.test(await page.innerText('#location')), 'map legend listed as text');
+  // interiors
+  ok(await page.$$eval('.nl-int-card', c => c.length) === 4 && /Kuche/.test(await page.innerText('.nl-int')), 'interior design images and provisions shown');
+  ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
+  await ctx.close();
 });
 
 await test('Wynwood Grand: WhatsApp and enquiry', async () => {
@@ -277,9 +310,7 @@ await test('Wynwood Grand: WhatsApp and enquiry', async () => {
   ok(sent.length === 0 && /Review build/.test(await page.innerText('#nl-form-msg')), 'review build never sends a real enquiry');
   const ev = await page.evaluate(() => window.__nlEvents.map(e => e.event));
   ok(ev.includes('development_page_view') && ev.includes('enquiry_submitted'), 'analytics events recorded');
-  ok(!(await page.$('#nl-map iframe')), 'map not loaded until asked');
-  await page.click('[data-map-load]');
-  ok(await page.$('#nl-map iframe'), 'map loads on request');
+  ok(!/Dave/.test(was.join(' ')), 'WhatsApp messages do not name the agent');
   await ctx.close();
 });
 
