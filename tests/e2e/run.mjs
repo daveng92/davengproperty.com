@@ -3,7 +3,9 @@
 // Serves files from disk (no web server) and blocks the internet, so it is repeatable offline.
 import { chromium } from 'playwright';
 import { serveRepo, BASE } from './serve.mjs';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, mkdtempSync, cpSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 
 const ROOT = process.cwd();
@@ -88,7 +90,7 @@ await test('Wynwood Grand: accuracy safeguards', async () => {
     const st = await page.evaluate(u => fetch(u).then(r => r.ok && r.headers.get('content-type') === 'image/webp').catch(() => false), t.plan);
     ok(st, `official plan image exists for ${t.code}`);
   }
-  ok(await page.$('#site-plan img') && /ES20260521-50017-CG01/.test(await page.innerText('#site-plan')), 'site plan with its building plan reference');
+  ok(await page.$('#site-plan img') && /illustrative purposes only/.test(await page.innerText('#site-plan')) && !/ES20260521-50017-CG01/.test(await page.innerText('#site-plan')), 'site plan with its illustrative-only note, no plan reference line (removed at Dave\'s request)');
   ok((await page.$$('#site-plan .nl-fac li')).length === 47, 'all 47 facilities from the site plan listed');
   ok(/Last updated/.test(text), '"last updated" note');
   for (let y = 0, H = await page.evaluate(() => document.body.scrollHeight); y <= H; y += 500) { await page.evaluate(v => window.scrollTo(0, v), y); await page.waitForTimeout(60); }
@@ -142,7 +144,7 @@ await test('Wynwood Grand: 3D site model and sun study', async () => {
   ok(await page.$('#st-stage canvas'), 'site model canvas created');
   const st = await page.$$eval('.site-stack', ls => ls.length), bl = await page.$$eval('.site-block', ls => ls.length);
   ok(st === 54 && bl === 14, `54 stacks and 14 blocks labelled (${st}, ${bl})`);
-  ok(/indicative|illustrative/i.test(await page.innerText('#site-3d')), 'site model carries an indicative-only note');
+  ok(/not modelled/.test(await page.innerText('#site-3d')) && !/Unit outlines traced/.test(await page.innerText('#site-3d')), 'site model keeps its sun-study note, without the traced-outline sentence (removed at Dave\'s request)');
   await page.selectOption('#st-month', '5'); await page.fill('#st-time', '480'); await page.dispatchEvent('#st-time', 'input');
   ok(/Morning sun from the (north-east|east|south-east)/.test(await page.innerText('#st-sunpos')), 'morning sun direction named in words (8 am in June)');
   ok(await page.$eval('.site-sun', e => /Morning sun/.test(e.textContent) && e.style.display !== 'none'), 'sun marker labelled on the compass ring');
@@ -255,13 +257,26 @@ await test('Wynwood Grand: intro flyover video and agent photo', async () => {
 });
 
 await test('Wynwood Grand: release build is blocked until approvals', async () => {
+  // gate logic: take the approvals out for a moment, then put the files back exactly as they were
+  const tmp = mkdtempSync(join(tmpdir(), 'wg-')), PD = 'projects/wynwood-grand';
+  const files = ['project.json', ...readdirSync(join(PD, 'geometry')).map(f => 'geometry/' + f)], saved = files.map(f => readFileSync(join(PD, f)));
   let out = '';
-  try { execSync('python3 tools/build_project_page.py wynwood-grand --release', { stdio: 'pipe' }); }
-  catch (e) { out = String(e.stdout); }
+  try {
+    const P = JSON.parse(saved[0]); P.siteModelApproved = false; P.developerMaterials.publicUse = []; writeFileSync(join(PD, 'project.json'), JSON.stringify(P));
+    files.slice(1).forEach((f, i) => { const G = JSON.parse(saved[i + 1]); G.validation.approvedBy = null; writeFileSync(join(PD, f), JSON.stringify(G)); });
+    try { execSync(`python3 tools/build_project_page.py wynwood-grand --release --out ${join(tmp, 'out')}`, { stdio: 'pipe' }); }
+    catch (e) { out = String(e.stdout); }
+  } finally { files.forEach((f, i) => writeFileSync(join(PD, f), saved[i])); }
   ok(/RELEASE BLOCKED/.test(out) && /not yet approved by the agent/.test(out), 'release refuses models without the agent\'s approval');
   ok(/site model and sun study not yet approved/.test(out), 'release refuses the site model and sun study without approval');
   ok(/not cleared for public use/.test(out), 'release refuses the developer briefing images until cleared');
-  execSync('python3 tools/build_project_page.py wynwood-grand', { stdio: 'pipe' }); // restore review build
+  // the real project: approvals recorded; only the p.11 location map is released from the deck
+  out = execSync(`python3 tools/build_project_page.py wynwood-grand --release --no-developer-images --out ${join(tmp, 'pub')}`, { stdio: 'pipe' }).toString();
+  const html = readFileSync(join(tmp, 'pub', 'wynwood-grand', 'index.html'), 'utf8');
+  ok(/RELEASE/.test(out) && !/REVIEW BUILD/.test(html), 'public release builds, without the review banner');
+  ok((html.match(/images\/developer\/[a-z-]+\.webp/g) || []).every(m => m.includes('location-map')) && html.includes('location-map.webp'), 'public release carries only the deck\'s location map');
+  ok(html.includes('nl-gmap') && html.includes('t=k'), 'public release has the satellite Google map');
+  rmSync(tmp, { recursive: true, force: true });
 });
 
 await test('Wynwood Grand: artist impressions, location map and interiors', async () => {

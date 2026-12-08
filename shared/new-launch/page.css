@@ -328,3 +328,7 @@ dialog.fp-zoom button{position:sticky;top:8px;float:right;margin:8px;min-height:
 .nl-foot-who{font-size:14px;color:#e8e2d4}
 @media (max-width:639px){.nl-lmap{aspect-ratio:4/5}.nl-lmap-legend{grid-template-columns:1fr 1fr}}
 .nl-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+.nl-gmap{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 18px;aspect-ratio:16/9;background:#e9ecef}
+.nl-gmap iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:640px){.nl-gmap{aspect-ratio:4/5}}

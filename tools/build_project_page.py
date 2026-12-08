@@ -44,7 +44,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
             proj["hero"]["image"] = None
         if proj.get("facilities"):
             proj["facilities"].pop("images", None); proj["facilities"].pop("groupImages", None)
-        if proj.get("location"):
+        if proj.get("location") and "location-map" not in ((proj.get("developerMaterials") or {}).get("publicUse") or []):
             proj["location"].pop("map", None)
         proj.pop("interiors", None)
     units = load(f"{projects_dir}/{slug}/unit-types.json").get("types", [])
@@ -174,9 +174,13 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
     # ---- location map from the developer (pan, zoom, rotate) ----
     lm = (proj.get("location") or {}).get("map")
     loc_map = ""
+    emb = (proj.get("location") or {}).get("mapEmbed")
+    if emb:   # live Google map (satellite) of the site: zoom and drag
+        loc_map += (f'<div class="nl-gmap"><iframe src="{E(emb)}" title="Satellite map of {E(proj["location"].get("mapQuery", proj["name"]))}" '
+                    'loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>')
     if lm:
         legend_html = "".join(f'<div><p class="fp-gh">{E(g)}</p><ul>' + "".join(f"<li>{E(i)}</li>" for i in items) + "</ul></div>" for g, items in lm.get("legend", []))
-        loc_map = (f'<div class="nl-lmap-wrap"><div class="nl-lmap" id="nl-lmap" tabindex="0" aria-label="Location map. Drag to move, scroll or pinch to zoom, use the buttons to rotate.">'
+        loc_map += (f'<div class="nl-lmap-wrap"><div class="nl-lmap" id="nl-lmap" tabindex="0" aria-label="Location map. Drag to move, scroll or pinch to zoom, use the buttons to rotate.">'
                    f'<img src="{E(lm["image"])}" alt="Map of Woodlands showing {E(proj["name"])}, MRT stations, schools, parks and shopping nearby" width="{E(lm["width"])}" height="{E(lm["height"])}" draggable="false" loading="lazy"></div>'
                    '<div class="nl-lmap-tools" role="toolbar" aria-label="Map controls">'
                    '<button class="fp-tool" type="button" data-lm="in" aria-label="Zoom in">＋</button><button class="fp-tool" type="button" data-lm="out" aria-label="Zoom out">－</button>'
@@ -186,7 +190,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
                    f'<p class="fp-credit">{E(lm.get("note", ""))}</p></div>'
                    + (f'<p class="nl-mrtline"><b>By train:</b> {E(lm["mrtLine"])}</p>' if lm.get("mrtLine") else "")
                    + f'<div class="nl-fac nl-lmap-legend">{legend_html}</div>')
-        if release and not (proj.get("developerMaterials") or {}).get("clearedForPublicUse"):
+        if release and not (proj.get("developerMaterials") or {}).get("clearedForPublicUse") and "location-map" not in ((proj.get("developerMaterials") or {}).get("publicUse") or []):
             problems.append("location map from the developer's confidential briefing deck is not cleared for public use")
     interiors = ""
     it = proj.get("interiors")
@@ -244,8 +248,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
                    f'<div class="st-legends">{st_legend}</div></div>'
                    '<div class="st-panel" id="st-panel" aria-live="polite"><h3>Tap a stack</h3><p class="st-sub">Or choose a block:</p><div class="st-blocks" id="st-blocks"></div>'
                    '<p class="st-sub" style="margin-top:14px">Tip: switch <b>Colour by</b> to <b>Sun on each floor now</b> and press <b>Play the day</b> to watch which floors catch the morning (east) and afternoon (west) sun.</p></div></div>'
-                   f'<p class="fp-disc">Indicative model. Unit outlines traced from the developer\'s illustrative site plan ({E(sj["source"])}), which states that unit boundaries shown are not a representation of the actual units. '
-                   f'Heights assume {sj["storeys"]} storeys of about {sj["storeyHeight"]} m. Sun positions are calculated for Woodlands Drive 17 on the 21st of each month; trees, balconies, ledges and buildings outside the site are not modelled. '
+                   f'<p class="fp-disc">Heights assume {sj["storeys"]} storeys of about {sj["storeyHeight"]} m. Sun positions are calculated for Woodlands Drive 17 on the 21st of each month; trees, balconies, ledges and buildings outside the site are not modelled. '
                    'Actual sunlight in each unit depends on its windows, balcony and surroundings. Refer to official developer documents.</p></div></section>')
         if release and not proj.get("siteModelApproved"):
             problems.append("site model and sun study not yet approved by the agent (project.json siteModelApproved)")

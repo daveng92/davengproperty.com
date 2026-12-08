@@ -17,9 +17,6 @@
     "fallback": "https://formsubmit.co/ajax/davengproperty@hotmail.com",
     "_note": "Enquiries go to the 'Wynwood Grand – Enquiries' Google Sheet through the Apps Script in tools/leads/ (it also emails an alert). Paste the web app URL (ends in /exec) into sheetEndpoint after deploying. Until then, and if the sheet cannot be reached, the form falls back to the existing email service."
   },
-  "_toConfirm": [
-    "Confirm +65 8370 5070 is the contact number registered with CEA (CEA rules require the registered number in adverts).",
-    "Confirm Huttons/CDL project marketing authorisation for Wynwood Grand before publishing."
-  ],
-  "avatar": "/images/agent-dave-ng-avatar.webp"
+  "avatar": "/images/agent-dave-ng-avatar.webp",
+  "_releaseNote": "8 Dec 2026: Dave instructed release of the Wynwood Grand site. These were raised and remain his to confirm: Confirm +65 8370 5070 is the contact number registered with CEA (CEA rules require the registered number in adverts). | Confirm Huttons/CDL project marketing authorisation for Wynwood Grand before publishing."
 }

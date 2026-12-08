@@ -5,7 +5,7 @@
   "type": "Executive Condominium",
   "path": "/wynwood-grand/",
   "canonical": "https://davengproperty.com/wynwood-grand/",
-  "publish": false,
+  "publish": true,
   "showThirdPartyFacts": false,
   "seo": {
     "title": "Wynwood Grand EC | Floor Plans, Preview & 3D Unit Layouts | Dave Ng",
@@ -211,7 +211,7 @@
     "image": "/projects/wynwood-grand/images/site-plan.webp",
     "width": 2382,
     "height": 1684,
-    "credit": "Developer's site plan. Building Plan CX ES No. ES20260521-50017-CG01, dated 30 October 2026. The renderings of the units are for illustrative purposes only; all plans are subject to amendments and all areas and measurements are approximate and subject to final survey."
+    "credit": "The renderings of the units are for illustrative purposes only; all plans are subject to amendments and all areas and measurements are approximate and subject to final survey."
   },
   "facilities": {
     "status": "developer-confirmed",
@@ -371,7 +371,7 @@
   },
   "location": {
     "mapQuery": "Woodlands Drive 17, Singapore",
-    "mapEmbed": "https://www.google.com/maps?q=Woodlands+Drive+17,+Singapore&output=embed",
+    "mapEmbed": "https://www.google.com/maps?q=Woodlands+Drive+17,+Singapore&t=k&z=17&output=embed",
     "nearby": [
       "Woodlands South MRT station",
       "Woodlands Healing Garden",
@@ -455,7 +455,11 @@
     "marking": "Every page is marked 'Strictly private and confidential. Information subject to change without prior notice. Not for circulation and sales purposes.'",
     "imagesUsed": true,
     "clearedForPublicUse": false,
-    "note": "Artist's impressions, the location map and interior images come from this deck. A release build is blocked until Dave confirms in writing that CDL (or Huttons as appointed agency) allows their public use, then sets clearedForPublicUse to true."
+    "note": "Artist's impressions, the location map and interior images come from this deck. A release build is blocked until Dave confirms in writing that CDL (or Huttons as appointed agency) allows their public use, then sets clearedForPublicUse to true.",
+    "publicUse": [
+      "location-map"
+    ],
+    "publicUseNote": "8 Dec 2026: Dave chose to publish the p.11 location map on the public site, aware of the deck's confidentiality marking. All other deck images stay off until clearedForPublicUse."
   },
   "interiors": {
     "title": "Serene Sanctuary interiors",
@@ -491,5 +495,6 @@
       "Smart home: gateway, digital lockset, air-con and lighting control, IP camera"
     ],
     "source": "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), pp.49-55 and p.31"
-  }
+  },
+  "siteModelApproved": "Dave Ng: instructed release on 8 Dec 2026 after reviewing the models"
 }
