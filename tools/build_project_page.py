@@ -320,6 +320,25 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "index.html"), "w") as f:
         f.write(tpl)
+    # the page a visitor lands on after sending the enquiry form (relative links, so it works under any path or domain)
+    ty = (f'''<!doctype html>
+<html lang="en-SG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thank you | {E(proj["name"])}</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a101b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="../../shared/new-launch/page.css?v={data["build"]}">
+<style>.nl-ty{{min-height:100vh;display:flex;flex-direction:column}}.nl-ty main{{flex:1;display:flex;align-items:center}}.nl-ty h1{{font-size:clamp(40px,7vw,72px);margin:.1em 0 .25em}}.nl-ty p.lead{{font-size:20px;max-width:34em}}.nl-ty .nl-btns{{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}}</style>
+</head><body class="nl-ty">
+<main class="nl-hero"><div class="wrap"><p class="nl-eyebrow">{E(proj["name"])}</p><h1>Thank you</h1>
+<p class="lead">We have received your enquiry and will contact you shortly.</p>
+<p>If it is urgent, message us on WhatsApp at {E(agent["phoneDisplay"])}.</p>
+<div class="nl-btns"><a class="btn btn-gold" href="../">Back to {E(proj["name"])}</a>
+<a class="btn btn-wa" href="{E(wa_link(agent, proj["name"]))}" target="_blank" rel="noopener">{WA_ICON} WhatsApp us</a></div></div></main>
+<footer class="nl-foot"><div class="wrap"><p class="nl-foot-who">Marketed by <strong>{E(agent["name"])}</strong> (CEA Registration No. {E(agent["ceaRegistration"])}) of <strong>{E(agent["agency"])}</strong> (Estate Agent Licence No. {E(agent["agencyLicence"])}).</p></div></footer>
+</body></html>
+''')
+    os.makedirs(os.path.join(out_dir, "thank-you"), exist_ok=True)
+    with open(os.path.join(out_dir, "thank-you", "index.html"), "w") as f:
+        f.write(ty)
     print(f"built {slug}/index.html ({'RELEASE' if release else 'review'}; {len(types_out)} unit types; "
           f"{sum(1 for t in types_out if t['model'])} with 3D; third-party facts shown: {any_tp})")
     if problems and not release:

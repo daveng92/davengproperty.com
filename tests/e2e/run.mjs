@@ -343,6 +343,28 @@ for (const vp of ['iphone', 'android', 'tablet']) {
   });
 }
 
+await test('Wynwood Grand: live enquiry goes to the sheet, then the thank-you page', async () => {
+  // release build with a stand-in Google Apps Script address; agent.json is put back exactly as it was
+  const A = 'shared/agent.json', saved = readFileSync(A), EP = 'https://script.google.com/macros/s/TEST/exec';
+  try {
+    const J = JSON.parse(saved); J.leadForm.sheetEndpoint = EP; writeFileSync(A, JSON.stringify(J));
+    execSync('python3 tools/build_project_page.py wynwood-grand --release --no-developer-images --out tests/out/live', { stdio: 'pipe' });
+  } finally { writeFileSync(A, saved); }
+  const { page, ctx, sent } = await open('/tests/out/live/wynwood-grand/');
+  const got = [];
+  await ctx.route(EP, r => { got.push(r.request().postData()); r.fulfill({ status: 200, body: '{"ok":true}' }); });
+  await page.locator('#nl-form').scrollIntoViewIfNeeded();
+  await page.fill('#f-name', 'Test Buyer'); await page.fill('#f-phone', '+65 9123 4567'); await page.fill('#f-email', 'buyer@example.com');
+  await page.check('#f-consent'); await page.click('#nl-form button[type=submit]');
+  await page.waitForURL(/\/thank-you\/$/, { timeout: 5000 }).catch(() => {});
+  const lead = got[0] ? JSON.parse(got[0]) : {};
+  ok(lead.name === 'Test Buyer' && lead.phone === '+65 9123 4567' && lead.email === 'buyer@example.com' && lead.consent === 'yes' && lead.project === 'Wynwood Grand', 'enquiry details sent to the Google Sheet script');
+  ok(sent.length === 0, 'no second copy to the backup email service when the sheet takes it');
+  ok(/\/thank-you\/$/.test(page.url()) && /contact you shortly/.test(await page.innerText('body')), 'visitor lands on "we will contact you shortly"');
+  ok(/CEA Registration No\. R069350A/.test(await page.innerText('body')) && !!(await page.$('a[href*="wa.me/6583705070"]')), 'thank-you page keeps the agent details and a WhatsApp button');
+  await ctx.close();
+});
+
 /* ===================== Floor plan explorer with 3D (fictional fixture) ===================== */
 await test('Explorer: unit selection, plans, WhatsApp unit type', async () => {
   const { page, ctx, errors } = await open('/tests/out/fixture-demo/');

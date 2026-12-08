@@ -339,7 +339,9 @@ form?.addEventListener('submit', async e => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error('send-failed');
     }
-    msg.textContent = 'Thank you. We will be in touch shortly.'; msg.classList.add('ok'); form.reset(); setIntent(state.intent);
+    msg.textContent = 'Thank you. We will contact you shortly.'; msg.classList.add('ok'); form.reset(); setIntent(state.intent);
+    track('enquiry_sent', { intent: lead.request });
+    setTimeout(() => { location.href = new URL('thank-you/', location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '')).href; }, 250);
   } catch (err) {
     msg.innerHTML = err.message === 'review-build'
       ? 'Review build: enquiries are not sent. On the live page they go to the enquiries sheet with an email alert.'
