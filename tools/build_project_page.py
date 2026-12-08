@@ -10,7 +10,7 @@ Reads shared/agent.json, projects/<slug>/project.json and unit-types.json.
 Writes <slug>/index.html (served by Cloudflare Pages at /<slug>/).
 
 Accuracy rules enforced here:
-  * facts: 'developer-confirmed' always shown; 'third-party' shown only on review builds (with a
+  * facts: 'developer-confirmed' and 'official-record' (a government record, e.g. HDB/URA land sale) always shown; 'third-party' shown only on review builds (with a
     "to be confirmed" tag) or if showThirdPartyFacts is true; 'pending' never shown.
   * 3D: a unit's model is only offered if tools/validate_geometry.py says it is publishable
     (status validated + every checklist item passed + no automatic errors).
@@ -54,6 +54,8 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
     for f in proj.get("facts", []):
         if not f.get("value") or f["status"] == "pending":
             continue
+        if f["status"] not in ("developer-confirmed", "official-record", "third-party"):
+            problems.append(f"fact '{f['label']}' has an unknown status '{f['status']}'"); continue
         if f["status"] == "third-party":
             if not show_tp:
                 continue
@@ -63,7 +65,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         tag = ' <span class="tag-tbc" title="Reported by third parties; to be confirmed against developer materials">To be confirmed</span>' if f["status"] == "third-party" else ""
         facts_html.append(f'<div class="nl-fact"><dt>{E(f["label"])}</dt><dd>{E(f["value"])}{tag}</dd></div>')
     legend = ('<p class="nl-legend"><span class="tag-tbc">To be confirmed</span> Reported by property portals and news; '
-              'I am checking these against the developer\'s official materials.</p>') if any_tp else ""
+              'I am checking these against the developer\'s official materials and government records.</p>') if any_tp else ""
 
     # ---- preview ----
     pv = proj.get("preview") or {}

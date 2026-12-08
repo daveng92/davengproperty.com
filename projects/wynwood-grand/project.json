@@ -21,13 +21,14 @@
   },
   "preview": {
     "status": "third-party",
-    "text": "Preview expected from 11 December 2026",
+    "text": "Showflat opens 11 December 2026 · e-applications 11–27 December 2026 · booking day 16 January 2027",
     "sources": [
       "propertyinsider.sg (reported 11-27 Dec 2026 e-application)",
       "thelistingcolony.com",
-      "newlaunchescondo.sg"
+      "newlaunchescondo.sg",
+      "woodlandsdrive-ec.com (99.co marketing page, checked 8 Dec 2026): 'Showflat Opens 11 December 2026', e-applications 11-27 Dec 2026, booking 16 Jan 2027"
     ],
-    "note": "Not yet confirmed against developer materials. Some sites still say 1Q 2027."
+    "note": "Not on the developer documents supplied or any government record; to be confirmed against CDL's own launch materials."
   },
   "facts": [
     {
@@ -55,8 +56,10 @@
       "status": "third-party",
       "sources": [
         "edgeprop.sg",
-        "propertyinsider.sg"
-      ]
+        "propertyinsider.sg",
+        "woodlandsdrive-ec.com (99.co marketing page, checked 8 Dec 2026)"
+      ],
+      "note": "Not in the developer documents or the HDB record; still to be confirmed."
     },
     {
       "key": "units",
@@ -108,32 +111,33 @@
     {
       "key": "developer",
       "label": "Developer",
-      "value": "City Developments Limited (CDL), through CDL Divine Pte Ltd",
-      "status": "third-party",
+      "value": "CDL Divine Pte. Ltd. (City Developments Limited group)",
+      "status": "official-record",
       "sources": [
-        "edgeprop.sg",
-        "wynwood-grandec.sg"
+        "HDB, list of EC sites sold (https://www.hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf): Woodlands Drive 17, parcel Woodlands E8, awarded 26 Aug 2025, successful tenderer 'CDL Divine Pte. Ltd.'",
+        "City Developments Limited named as the bidder: ERA Singapore commentary 5 Aug 2025; EdgeProp"
       ],
-      "note": "Not named in the two documents supplied."
+      "note": "Checked 8 Dec 2026. woodlandsdrive-ec.com is a 99.co marketing page, not the developer's site."
     },
     {
       "key": "tenure",
       "label": "Tenure",
       "value": "99-year leasehold",
-      "status": "third-party",
+      "status": "official-record",
       "sources": [
-        "edgeprop.sg",
-        "propertyinsider.sg"
-      ]
+        "HDB, list of EC sites sold (https://www.hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf): Woodlands Drive 17, parcel Woodlands E8, awarded 26 Aug 2025, lease term 99 years"
+      ],
+      "note": "Checked 8 Dec 2026."
     },
     {
       "key": "siteArea",
       "label": "Site area",
-      "value": "About 25,207 sq m",
-      "status": "third-party",
+      "value": "25,207.2 sq m (about 271,328 sq ft)",
+      "status": "official-record",
       "sources": [
-        "propertyreviewsg.com quoting the URA tender"
-      ]
+        "HDB, list of EC sites sold (https://www.hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf): Woodlands Drive 17, parcel Woodlands E8, awarded 26 Aug 2025, land area 25,207.2 sq m"
+      ],
+      "note": "Checked 8 Dec 2026."
     },
     {
       "key": "top",
@@ -141,7 +145,8 @@
       "value": null,
       "status": "pending",
       "sources": [
-        "edgeprop.sg estimates Q1 2030"
+        "edgeprop.sg estimates Q1 2030",
+        "woodlandsdrive-ec.com (99.co marketing page, 8 Dec 2026): 2030-2031"
       ]
     },
     {

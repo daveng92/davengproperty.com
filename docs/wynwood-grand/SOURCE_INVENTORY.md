@@ -47,3 +47,12 @@ Still not in any developer document: developer name, tenure, site area, district
 - Can be verified from the developer kit: everything in the table above.
 - URA land sale page can verify site area, tenure and EC type.
 - Cannot verify here: views, stack orientation, availability, prices. **Never shown.**
+
+## Check of 8 Dec 2026 (requested by Dave)
+
+| Source | What it is | Used for |
+|---|---|---|
+| woodlandsdrive-ec.com | **Not the developer's site.** Footer: "All Rights Reserved by 99.co"; logo file named "Unofficial-Logo"; no CEA licence number; its own disclaimer says figures are illustrative | Nothing confirmed from it. Its dates (showflat opens 11 Dec 2026, e-applications 11–27 Dec 2026, booking 16 Jan 2027), District 25 and TOP 2030–2031 are recorded as third-party and stay "To be confirmed" |
+| HDB, list of EC sites sold (hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf) | Government record of the land sale | **Confirmed** (status `official-record`): successful tenderer CDL Divine Pte. Ltd.; lease 99 years; land area 25,207.2 sq m (≈ 271,328 sq ft); parcel Woodlands E8; awarded 26 Aug 2025 |
+
+Still to confirm from CDL's own launch materials (e-brochure, registration or e-application page): district/postal code, expected TOP, showflat address and opening date, e-application and booking dates, prices.
