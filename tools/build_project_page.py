@@ -110,9 +110,14 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         floor = (f'<div class="fp"><div class="fp-side"><div class="fp-groups" role="group" aria-label="Unit types">{"".join(groups)}</div></div>'
                  '<div class="fp-card" id="fp-card" aria-live="polite"></div></div>'
                  '<dialog class="fp-zoom" id="fp-zoom" aria-label="Floor plan, enlarged"><button type="button" data-close>Close</button><img alt=""></dialog>')
-        intro = ("Pick a unit type to see the developer's official plan. Types marked 3D can also be explored as an "
-                 "interactive model, checked room by room against the official plan.") if any(t["model"] for t in types_out) else \
-                "Pick a unit type to see the developer's official plan, its size and its rooms."
+        if types_out and all(t["model"] for t in types_out):
+            intro = ("Pick a unit type to walk around it in 3D, then switch to the developer's official plan. "
+                     "Every model is checked room by room against that plan.")
+        elif any(t["model"] for t in types_out):
+            intro = ("Pick a unit type to see the developer's official plan. Types marked 3D can also be explored as an "
+                     "interactive model, checked room by room against the official plan.")
+        else:
+            intro = "Pick a unit type to see the developer's official plan, its size and its rooms."
     else:
         floor = ('<div class="fp-empty nl-reveal"><div><h3>Official floor plans are released with the preview</h3>'
                  '<p>The developer publishes the unit types and floor plans at the preview. I will send them to you as soon as they are out, with a short note on how each layout lives.</p>'
@@ -150,6 +155,39 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         if not hero.get("imageCredit"):
             problems.append("hero image has no credit/approval note") if release else None
 
+    # ---- 3D site model + sun study (only if the site model exists) ----
+    site_3d, site_data = "", None
+    site_json = os.path.join(ROOT, projects_dir, slug, "site", "site.json")
+    if os.path.exists(site_json):
+        sj = json.load(open(site_json))
+        site_data = {"base": f"{url_base}/site/", "storeys": sj["storeys"]}
+        legend = "".join(f'<span><i style="background:{c}"></i>{E(n)}</span>' for n, c in (
+            ("3-Bedroom Deluxe", "#fde4ca"), ("3-Bedroom Premium + Study", "#f8c6b6"), ("4-Bedroom Premium", "#cde8e4"),
+            ("4-Bedroom Premium + Study", "#b9c4cf"), ("5-Bedroom Premium", "#fdeac1")))
+        site_3d = (f'<section class="nl-sec" id="site-3d" aria-labelledby="st-h"><div class="wrap">'
+                   f'<p class="nl-kicker">Blocks, stacks &amp; sun</p><h2 class="nl-h2" id="st-h">See every stack, and where the sun falls</h2>'
+                   f'<p class="nl-intro">All {len(sj["blocks"])} blocks and {len(sj["stacks"])} stacks in 3D. Pick a month and time to see the sun and shadows, or tap a stack for its sun pattern through the year.</p>'
+                   '<div class="st"><div class="st-stage-wrap"><div class="st-stage fpv-stage" id="st-stage"><div class="fp-loading">The 3D site model loads as you scroll here…</div></div>'
+                   '<div class="st-bar"><label class="sr-only" for="st-month">Month</label><select id="st-month"></select>'
+                   '<button class="fp-tool" type="button" id="st-play" aria-pressed="false">Play the day</button>'
+                   '<label class="sr-only" for="st-time">Time of day</label><input type="range" id="st-time" min="420" max="1140" step="15" value="900">'
+                   '<span class="st-time" id="st-time-l">3:00 pm</span><span class="st-sunpos" id="st-sunpos"></span></div></div>'
+                   '<div class="st-panel" id="st-panel" aria-live="polite"><h3>Tap a stack</h3><p class="st-sub">Or choose a block:</p><div class="st-blocks" id="st-blocks"></div>'
+                   f'<div class="st-legend">{legend}</div></div></div>'
+                   f'<p class="fp-disc">Indicative model. Unit outlines traced from the developer\'s illustrative site plan ({E(sj["source"])}), which states that unit boundaries shown are not a representation of the actual units. '
+                   f'Heights assume {sj["storeys"]} storeys of about {sj["storeyHeight"]} m. Sun positions are calculated for Woodlands Drive 17 on the 21st of each month; trees, balconies, ledges and buildings outside the site are not modelled. '
+                   'Actual sunlight in each unit depends on its windows, balcony and surroundings. Refer to official developer documents.</p></div></section>')
+        if release and not proj.get("siteModelApproved"):
+            problems.append("site model and sun study not yet approved by the agent (project.json siteModelApproved)")
+
+    # ---- intro flyover video ----
+    intro_video = ""
+    vid = os.path.join(ROOT, projects_dir, slug, "marketing", "flyover.mp4")
+    if os.path.exists(vid):
+        intro_video = (f'<section class="nl-intro-video" aria-label="Introduction video"><div class="wrap">'
+                 f'<video id="nl-video" src="{url_base}/marketing/flyover.mp4" poster="{url_base}/marketing/flyover-poster.jpg" muted loop playsinline controls preload="none"></video>'
+                 f'<p>Flyover of the indicative 3D site model, built from the developer\'s site plan. Not an artist\'s impression; blocks are shown as simple shapes.</p></div></section>')
+
     if release:
         if not proj.get("publish"):
             problems.append("project.json publish is false")
@@ -163,7 +201,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
     data = {
         "slug": slug, "name": proj["name"], "build": datetime.datetime.now().strftime("%Y%m%d%H%M"),
         "agent": {k: agent[k] for k in ("name", "whatsapp", "phoneDisplay", "email")},
-        "lead": agent.get("leadForm", {}), "types": types_out,
+        "lead": agent.get("leadForm", {}), "types": types_out, "site": site_data,
         "disclosures": proj.get("disclosures", {}), "review": not release,
     }
     data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -183,7 +221,8 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         "REVIEW_BANNER": "" if release else '<div class="nl-review">REVIEW BUILD: not published. Items tagged "To be confirmed" must be verified before release.</div>',
         "AGENT_NAME": E(agent["name"]), "AGENT_FIRST": E(agent["name"].split()[0]), "AGENCY": E(agent["agency"]), "AGENCY_SHORT": E(agency_short),
         "CEA": E(agent["ceaRegistration"]), "LICENCE": E(agent["agencyLicence"]), "PHONE": E(agent["phoneDisplay"]),
-        "PHONE_E164": E(agent["phoneE164"]), "EMAIL": E(agent["email"]), "AGENT_PHOTO": E(agent["photo"]),
+        "PHONE_E164": E(agent["phoneE164"]), "EMAIL": E(agent["email"]), "AGENT_PHOTO": E(agent["photo"]), "AGENT_AVATAR": E(agent.get("avatar", agent["photo"])),
+        "SITE_3D": site_3d, "INTRO_VIDEO": intro_video,
         "WA_LINK": E(wa_link(agent, proj["name"])), "WA_ICON": WA_ICON,
         "HERO_IMAGE": hero_img, "EYEBROW": E(hero.get("eyebrow", proj["type"])), "NAME": E(proj["name"]),
         "HEADLINE": E(hero.get("headline", "")), "SUB": E(hero.get("sub", "")), "PREVIEW": preview,

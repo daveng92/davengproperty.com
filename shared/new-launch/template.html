@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap">
 <link rel="stylesheet" href="/shared/new-launch/page.css?v={{BUILD}}">
 <link rel="stylesheet" href="/shared/floor-plan-viewer/viewer.css?v={{BUILD}}">
+<link rel="stylesheet" href="/shared/site-viewer/site.css?v={{BUILD}}">
 <script type="application/ld+json">{{JSONLD}}</script>
 </head>
 <body>
@@ -27,7 +28,7 @@
 <header class="nl-top">
   <div class="wrap">
     <a class="nl-brand" href="/" aria-label="Dave Ng Property home">
-      <span class="nl-brand-mark" aria-hidden="true">DN</span>
+      <img class="nl-brand-av" src="{{AGENT_AVATAR}}" alt="" width="36" height="36">
       <span><span class="nl-brand-t">{{AGENT_NAME}}</span><span class="nl-brand-s">{{AGENCY_SHORT}} · CEA {{CEA}}</span></span>
     </a>
     <nav class="nl-top-links" aria-label="On this page">
@@ -50,12 +51,14 @@
     <p class="nl-sub">{{SUB}}</p>
     {{PREVIEW}}
     <div class="nl-cta">
-      <a class="btn btn-gold" href="#floor-plans" data-track="explore_floor_plans_click">Explore floor plans</a>
+      <a class="btn btn-gold" href="#floor-plans" data-track="explore_floor_plans_click">Explore the 3D floor plans</a>
       <a class="btn btn-line" href="#enquire" data-intent="showflat" data-track="showflat_click" data-where="hero">Book a showflat appointment</a>
       <a class="btn btn-wa" data-wa data-track="whatsapp_click" data-where="hero" href="{{WA_LINK}}" target="_blank" rel="noopener">{{WA_ICON}}<span>WhatsApp enquiry</span></a>
     </div>
+    <a class="nl-hero-agent" href="#agent"><img src="{{AGENT_AVATAR}}" alt="{{AGENT_NAME}}" width="56" height="56"><span><b>{{AGENT_NAME}}</b> your Wynwood Grand agent<br><small>{{AGENCY_SHORT}} · CEA {{CEA}}</small></span></a>
   </div>
 </section>
+{{INTRO_VIDEO}}
 <div class="nl-notice"><div class="wrap">{{NOT_DEVELOPER}}</div></div>
 
 <section class="nl-sec" id="overview" aria-labelledby="ov-h">
@@ -75,6 +78,8 @@
     {{FLOOR_PLANS}}
   </div>
 </section>
+
+{{SITE_3D}}
 
 {{SITE_PLAN}}
 
@@ -131,7 +136,7 @@
 
 <section class="nl-sec" id="agent" aria-labelledby="ag-h">
   <div class="wrap nl-agent nl-reveal">
-    <div class="nl-agent-ph"><img src="{{AGENT_PHOTO}}" alt="{{AGENT_NAME}}, property agent" width="277" height="600" loading="lazy"></div>
+    <div class="nl-agent-ph"><img src="{{AGENT_PHOTO}}" alt="{{AGENT_NAME}}, property agent, Huttons Asia" width="277" height="411" loading="lazy"></div>
     <div>
       <p class="nl-kicker">Your agent</p>
       <h2 class="nl-h2" id="ag-h">{{AGENT_NAME}}</h2>

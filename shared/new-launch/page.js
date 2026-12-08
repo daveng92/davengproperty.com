@@ -25,7 +25,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- WhatsApp links always carry the development and the selected unit type ---------- */
-const state = { unit: null, view: 'plan', viewer: null, intent: 'showflat' };
+const state = { unit: null, view: '3d', viewer: null, intent: 'showflat' };
 const INTENT_TEXT = {
   showflat: 'book a showflat appointment', floorplans: 'get the latest floor plans', prices: 'get the latest price information',
   eligibility: 'check my EC eligibility', agent: 'speak with you',
@@ -76,8 +76,8 @@ function renderCard() {
     <div class="fp-head">
       <div><h3 class="fp-code">Type ${esc(t.code)}</h3>${t.name ? `<p class="fp-name">${esc(t.name)}</p>` : ''}<p class="fp-meta">${t.bedrooms != null ? esc(t.bedrooms) + '-bedroom' : ''}${t.areaSqft ? ' · ' + esc(Number(t.areaSqft).toLocaleString('en-SG')) + ' sq ft' : ''}</p></div>
       ${has3d ? `<div class="fp-tabs" role="tablist" aria-label="Plan view">
-        <button class="fp-tab" role="tab" data-view="plan" aria-selected="${state.view === 'plan'}">Official plan</button>
-        <button class="fp-tab" role="tab" data-view="3d" aria-selected="${state.view === '3d'}">3D model${t.modelStatus === 'draft' ? ' (draft)' : ''}</button></div>` : ''}
+        <button class="fp-tab" role="tab" data-view="3d" aria-selected="${state.view === '3d'}">3D model${t.modelStatus === 'draft' ? ' (draft)' : ''}</button>
+        <button class="fp-tab" role="tab" data-view="plan" aria-selected="${state.view === 'plan'}">Official plan</button></div>` : ''}
     </div>
     <div class="fp-specs">${specs(t).map(s => `<span class="fp-spec">${esc(s)}</span>`).join('')}</div>
     <div class="fp-body" id="fp-body"></div>
@@ -98,6 +98,7 @@ function renderBody() {
 }
 function selectUnit(code, fromUser) {
   state.unit = code;
+  const tt = unitByCode(code); state.view = tt && tt.model ? '3d' : 'plan'; // 3D first, official plan one tap away
   $$('.fp-chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.unit === code)));
   const sel = $('#f-unit'); if (sel && [...sel.options].some(o => o.value === code)) sel.value = code;
   refreshWa(); renderCard();
@@ -223,6 +224,130 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.nl-reveal').forEach(el => io.observe(el));
 } else $$('.nl-reveal').forEach(el => el.classList.add('in'));
+
+/* ---------- 3D site model + sun study ---------- */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const clock = m => { const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); return `${(h + 11) % 12 + 1}:${mm} ${h < 12 ? 'am' : 'pm'}`; };
+const site = { v: null, data: null, sun: null, floor: 'mid', timer: 0 };
+function facing(faces) {
+  const by = {}; let tot = 0;
+  for (const [az, len] of faces) { const k = COMPASS[Math.round(az / 45) % 8]; by[k] = (by[k] || 0) + len; tot += len; }
+  return Object.entries(by).filter(([, l]) => l / tot >= 0.15).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+}
+function sunHours(rows) { // average hours a day with at least 20% of the outer walls in direct sun, before / after 1 pm
+  let am = 0, pm = 0;
+  rows.forEach(r => [...r].forEach((d, i) => { if (+d >= 2) (7 * 60 + 15 * i < 13 * 60 ? am++ : pm++); }));
+  return { am: am * 0.25 / rows.length, pm: pm * 0.25 / rows.length };
+}
+function drawHeat(canvas, rows) {
+  const W = 49, Hh = 12, cw = 8, ch = 13, L = 30, T = 4, B = 18;
+  canvas.width = (L + W * cw + 4) * 2; canvas.height = (T + Hh * ch + B) * 2;
+  const g = canvas.getContext('2d'); g.scale(2, 2); g.font = '9px Inter, system-ui, sans-serif'; g.fillStyle = '#5f6878';
+  rows.forEach((r, m) => {
+    g.fillStyle = '#5f6878'; g.fillText(MONTHS[m].slice(0, 3), 2, T + m * ch + 10);
+    [...r].forEach((d, i) => {
+      const v = +d / 9, am = 7 * 60 + 15 * i < 13 * 60;
+      g.fillStyle = v === 0 ? '#eef0f3' : am ? `rgba(61,143,214,${0.25 + 0.75 * v})` : `rgba(230,150,20,${0.25 + 0.75 * v})`;
+      g.fillRect(L + i * cw, T + m * ch, cw - 1, ch - 1);
+    });
+  });
+  g.fillStyle = '#5f6878';
+  [7, 9, 11, 13, 15, 17, 19].forEach(h => g.fillText(h > 12 ? `${h - 12}pm` : `${h}am`, L + (h - 7) * 4 * cw - 6, T + Hh * ch + 12));
+  const mo = site.v ? site.v.state.month : 0, mi = site.v ? site.v.state.minutes : 900;
+  g.strokeStyle = '#0a101b'; g.lineWidth = 1.5; g.strokeRect(L + ((mi - 420) / 15) * cw - 1, T + mo * ch - 1, cw + 1, ch + 1);
+}
+function stackPanel(s) {
+  const panel = $('#st-panel'), D2 = site.data, S = site.sun.stacks[s.stack];
+  const t = D.types.find(x => x.code === s.type) || {};
+  const rows = S.floors[site.floor], h = sunHours(rows), face = facing(S.faces);
+  const blk = D2.blocks.find(b => b.block === s.block);
+  const fl = { '1': 'storey 1', mid: `storey ${Math.ceil(D.site.storeys / 2)}`, top: `storey ${D.site.storeys}` }[site.floor];
+  panel.innerHTML = `
+    <h3>Stack ${esc(s.stack)} · Blk ${esc(s.block)}</h3>
+    <p class="st-sub">Units #01-${esc(s.stack)} to #0${D.site.storeys}-${esc(s.stack)}${s.type === '5P1' && s.stack === '01' ? ' (5P1 from #03)' : ''}</p>
+    <dl class="st-kv"><dt>Unit type</dt><dd>${esc(s.type)}${t.name ? ' · ' + esc(t.name) : ''}${t.areaSqft ? ' · ' + esc(Number(t.areaSqft).toLocaleString('en-SG')) + ' sq ft' : ''}</dd>
+      <dt>Outer walls face</dt><dd>${esc(face.join(', '))}</dd></dl>
+    <div class="st-floors" role="group" aria-label="Storey">${[['1', 'Low'], ['mid', 'Middle'], ['top', 'High']].map(([k, l]) => `<button type="button" data-st-floor="${k}" aria-pressed="${site.floor === k}">${l}</button>`).join('')}</div>
+    <canvas class="st-heat" id="st-heat" role="img" aria-label="Direct sun on the outer walls of stack ${esc(s.stack)} by month and time of day"></canvas>
+    <div class="st-key"><span><i style="background:#3d8fd6"></i>morning sun</span><span><i style="background:#e69614"></i>afternoon sun</span><span>darker = more of the outer walls in sun</span></div>
+    <p class="st-sum">At ${fl}, on an average day the sun reaches this stack's outer walls for about <b>${h.am.toFixed(1)} h in the morning</b> and <b>${h.pm.toFixed(1)} h in the afternoon</b> (after 1 pm).</p>
+    <div class="nl-cta" style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#floor-plans" data-st-unit="${esc(s.type)}">See the ${esc(s.type)} layout in 3D</a>
+      <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-track="whatsapp_click" data-where="site" href="https://wa.me/${D.agent.whatsapp}?text=${encodeURIComponent(`Hi ${D.agent.name.split(' ')[0]}, I am interested in ${D.name}, stack ${s.stack} (Blk ${s.block}, type ${s.type}). Could you share availability and prices?`)}">Ask about stack ${esc(s.stack)}</a></div>
+    <p class="fp-gh" style="margin-top:16px">Blk ${esc(s.block)} at a glance (${fl})</p>
+    <table class="st-table"><thead><tr><th>Stack</th><th>Type</th><th>Faces</th><th class="n">AM h</th><th class="n">PM h</th></tr></thead><tbody>
+    ${blk.stacks.map(id => { const x = D2.stacks.find(q => q.stack === id), y = site.sun.stacks[id], hh = sunHours(y.floors[site.floor]);
+      return `<tr class="${id === s.stack ? 'on' : ''}" data-st-pick="${id}" style="cursor:pointer"><td>${id}</td><td>${esc(x.type)}</td><td>${esc(facing(y.faces).slice(0, 2).join(', '))}</td><td class="n">${hh.am.toFixed(1)}</td><td class="n">${hh.pm.toFixed(1)}</td></tr>`; }).join('')}
+    </tbody></table>`;
+  drawHeat($('#st-heat'), rows);
+}
+function blockButtons() {
+  const box = $('#st-blocks'); if (!box) return;
+  box.innerHTML = site.data.blocks.map(b => `<button type="button" data-st-block="${b.block}" aria-pressed="false">Blk ${b.block}</button>`).join('');
+}
+function setTimeUI() {
+  if (!site.v) return;
+  const m = +$('#st-month').value, t = +$('#st-time').value;
+  const sp = site.v.setSun(m, t);
+  $('#st-time-l').textContent = clock(t);
+  $('#st-sunpos').textContent = sp.alt > 0 ? `Sun ${Math.round(sp.alt)}° up, from the ${COMPASS[Math.round(sp.az / 45) % 8]} (21 ${MONTHS[m]})` : 'Sun below the horizon';
+  if (site.v.state.selected && $('#st-heat')) drawHeat($('#st-heat'), site.sun.stacks[site.v.state.selected].floors[site.floor]);
+}
+async function mountSiteModel() {
+  if (site.v || !D.site) return;
+  const stage = $('#st-stage');
+  try {
+    const [{ mountSite }, data, sun] = await Promise.all([
+      import(new URL(`../site-viewer/site.js?v=${D.build}`, import.meta.url).href),
+      fetch(D.site.base + 'site.json').then(r => r.json()), fetch(D.site.base + 'sun.json').then(r => r.json())]);
+    site.data = data; site.sun = sun;
+    const now = new Date(); $('#st-month').innerHTML = MONTHS.map((m, i) => `<option value="${i}"${i === now.getMonth() ? ' selected' : ''}>21 ${m}</option>`).join('');
+    stage.innerHTML = '';
+    site.v = await mountSite(stage, data, { base: D.site.base, month: now.getMonth(), minutes: +$('#st-time').value,
+      onSelect(s, fromUser) {
+        $$('[data-st-block]').forEach(b => b.setAttribute('aria-pressed', String(!!s && b.dataset.stBlock === s.block)));
+        if (s) { stackPanel(s); if (fromUser) track('site_stack_selected', { stack: s.stack, unit: s.type }); }
+      } });
+    window.__nlSite = site.v;
+    blockButtons(); setTimeUI();
+    track('site_model_opened');
+  } catch (err) {
+    stage.innerHTML = `<div class="fp-plan-missing"><div><p>${!window.WebGLRenderingContext ? 'Your browser cannot show 3D models.' : 'The 3D site model could not be loaded.'} The site plan is shown further down.</p></div></div>`;
+  }
+}
+if (D.site && $('#st-stage')) {
+  if ('IntersectionObserver' in window) {
+    const io2 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io2.disconnect(); mountSiteModel(); } }, { rootMargin: '300px 0px' });
+    io2.observe($('#st-stage'));
+  } else mountSiteModel();
+  $('#st-month').innerHTML = MONTHS.map((m, i) => `<option value="${i}">21 ${m}</option>`).join('');
+  $('#st-month').addEventListener('change', setTimeUI);
+  $('#st-time').addEventListener('input', () => { setTimeUI(); });
+  $('#st-play').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (site.timer) { clearInterval(site.timer); site.timer = 0; b.setAttribute('aria-pressed', 'false'); b.textContent = 'Play the day'; return; }
+    b.setAttribute('aria-pressed', 'true'); b.textContent = 'Pause';
+    const r = $('#st-time'); if (+r.value >= 1140) r.value = 420;
+    site.timer = setInterval(() => { r.value = Math.min(1140, +r.value + 15); setTimeUI(); if (+r.value >= 1140) b.click(); }, 160);
+  });
+  document.addEventListener('click', e => {
+    const bb = e.target.closest('[data-st-block]');
+    const pickStack = id => { site.v.select(id); site.v.focusStack(id); const s = site.data.stacks.find(q => q.stack === id); track('site_stack_selected', { stack: id, unit: s && s.type }); };
+    if (bb && site.v) pickStack(site.data.blocks.find(b => b.block === bb.dataset.stBlock).stacks[0]);
+    const pk = e.target.closest('[data-st-pick]'); if (pk && site.v) pickStack(pk.dataset.stPick);
+    const fb = e.target.closest('[data-st-floor]'); if (fb && site.v) { site.floor = fb.dataset.stFloor; stackPanel(site.data.stacks.find(s => s.stack === site.v.state.selected)); }
+    const su = e.target.closest('[data-st-unit]'); if (su) selectUnit(su.dataset.stUnit, true);
+  });
+}
+
+/* ---------- intro video: plays (muted) only while on screen ---------- */
+const vid = $('#nl-video');
+if (vid && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { if (vid.preload === 'none') vid.preload = 'auto'; vid.play().catch(() => {}); track('intro_video_viewed'); }
+    else vid.pause();
+  }), { threshold: 0.5 }).observe(vid);
+}
 
 /* ---------- start ---------- */
 const first = new URLSearchParams(location.search).get('unit') || ((D.types.find(t => t.model) || D.types[0] || {}).code);

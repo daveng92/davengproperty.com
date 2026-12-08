@@ -9,7 +9,7 @@
   "whatsapp": "6583705070",
   "email": "davengproperty@hotmail.com",
   "website": "https://davengproperty.com",
-  "photo": "/images/agent-dave-ng.jpg",
+  "photo": "/images/agent-dave-ng-portrait.webp",
   "leadForm": {
     "provider": "formsubmit",
     "endpoint": "https://formsubmit.co/ajax/davengproperty@hotmail.com",
@@ -18,5 +18,6 @@
   "_toConfirm": [
     "Confirm +65 8370 5070 is the contact number registered with CEA (CEA rules require the registered number in adverts).",
     "Confirm Huttons/CDL project marketing authorisation for Wynwood Grand before publishing."
-  ]
+  ],
+  "avatar": "/images/agent-dave-ng-avatar.webp"
 }
