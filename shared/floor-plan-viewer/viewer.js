@@ -96,7 +96,8 @@ export async function mountViewer(container, geo, opts = {}) {
   /* ---------- geometry ---------- */
   const allPts = [];
   geo.rooms.forEach(r => r.polygon.forEach(p => allPts.push(p)));
-  geo.walls.forEach(w => { allPts.push(w.a, w.b); });
+  (geo.walls || []).forEach(w => { allPts.push(w.a, w.b); });
+  (geo.solids || []).forEach(sd => sd.polygon.forEach(p => allPts.push(p)));
   const bb = bbox(allPts);
   const cx = (bb[0] + bb[2]) / 2, cz = (bb[1] + bb[3]) / 2;
   const span = Math.max(bb[2] - bb[0], bb[3] - bb[1]);
@@ -144,9 +145,10 @@ export async function mountViewer(container, geo, opts = {}) {
   root.add(wallsGroup);
 
   function buildWalls() {
+    wallsGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     wallsGroup.clear();
-    const top = state.walls === 'low' ? LOW : H;
-    geo.walls.forEach((w, wi) => {
+    const top = state.walls === 'low' ? LOW : H, cutTop = top;
+    (geo.walls || []).forEach((w, wi) => {
       const t = w.thickness ?? (w.kind === 'external' ? 0.2 : 0.1);
       const wallTop = w.kind === 'parapet' ? Math.min(w.height ?? 1.1, top) : Math.min(w.height ?? H, top);
       const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], len = Math.hypot(dx, dy);
@@ -188,6 +190,38 @@ export async function mountViewer(container, geo, opts = {}) {
       }
       if (cur < len) solid(cur, len, 0, wallTop);
     });
+    // walls taken straight from the official drawing: polygons extruded to the wall height
+    for (const sd of geo.solids || []) {
+      const top = sd.kind === 'parapet' ? Math.min(sd.height ?? 1.1, cutTop) : Math.min(sd.height ?? H, cutTop);
+      const shape = new THREE.Shape(sd.polygon.map(([x, y]) => new THREE.Vector2(x, -y)));
+      for (const h of sd.holes || []) shape.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, -y))));
+      const g = new THREE.ExtrudeGeometry(shape, { depth: top, bevelEnabled: false });
+      g.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(g, [topMat, wallMat]);
+      m.castShadow = true; m.receiveShadow = true;
+      wallsGroup.add(m);
+    }
+    // what fills the gaps between those walls: windows (sill + glass + head), doors (lintel + leaf), sliding doors
+    for (const gp of geo.gaps || []) {
+      const t = gp.thickness ?? 0.1, a = gp.a, b = gp.b;
+      const sill = gp.kind === 'window' ? (gp.sill ?? 0.9) : 0;
+      const head = Math.min(gp.head ?? (gp.kind === 'sliding' ? 2.4 : 2.1), H);
+      const add = (y0, y1, mat, th = t) => { const piece = segBox(a, b, th, y0, Math.min(y1, cutTop), mat); if (piece) { piece.castShadow = mat !== glassMat; wallsGroup.add(piece); } };
+      if (gp.kind === 'parapet') { add(0, gp.height ?? 1.0, gp.glass ? glassMat : wallMat); continue; }
+      if (sill > 0) add(0, sill, wallMat);
+      if (head < cutTop) add(head, H, wallMat);
+      if (gp.kind === 'window' || gp.kind === 'sliding') { add(sill, head, glassMat, 0.02); add(sill, sill + 0.03, frameMat, t * 0.9); }
+      if (gp.kind === 'door' && gp.leaf !== false) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+        const hinge = gp.hinge === 'b' ? b : a, dir = gp.hinge === 'b' ? -1 : 1;
+        let nx = -uy, ny = ux; // pick the side the door opens into
+        if (gp.into) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if ((gp.into[0] - mx) * nx + (gp.into[1] - my) * ny < 0) { nx = -nx; ny = -ny; } }
+        const c = Math.cos(THREE.MathUtils.degToRad(60)), sn = Math.sin(THREE.MathUtils.degToRad(60)), L = len - 0.04;
+        const tip = [hinge[0] + (ux * dir * c + nx * sn) * L, hinge[1] + (uy * dir * c + ny * sn) * L];
+        const leaf = segBox(hinge, tip, 0.04, 0, Math.min(2.05, cutTop), doorMat);
+        if (leaf) { leaf.castShadow = true; wallsGroup.add(leaf); }
+      }
+    }
   }
   buildWalls();
 

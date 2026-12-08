@@ -83,6 +83,7 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         t = {k: u.get(k) for k in ("code", "bedrooms", "bathrooms", "study", "balcony", "areaSqft", "areaSqm", "features", "source")}
         t["plan"] = f"{url_base}/{u['plan']}" if u.get("plan") else None
         t["planCredit"] = u.get("planCredit") or "Developer's floor plan. Not to scale."
+        t["name"], t["homes"] = u.get("name"), u.get("homes")
         t["model"], t["modelStatus"] = None, None
         if u.get("geometry"):
             gpath = os.path.join(ROOT, projects_dir, slug, u["geometry"])
@@ -90,6 +91,8 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
             res = validate(geo)
             if res["publishable"]:
                 t["model"], t["modelStatus"] = f"{url_base}/{u['geometry']}", "validated"
+                if release and not geo.get("validation", {}).get("approvedBy"):
+                    problems.append(f"3D model {u['code']} has passed checks but is not yet approved by the agent (validation.approvedBy)")
             elif (allow_draft_3d and not geo.get("fictional")) or (allow_fixture and geo.get("fictional")):
                 t["model"], t["modelStatus"] = f"{url_base}/{u['geometry']}", "draft"
             print(f"  3D {u['code']}: status={res['status']} publishable={res['publishable']} errors={len(res['errors'])}")
@@ -121,13 +124,22 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
 
     unit_opts = "".join(f'<option value="{E(t["code"])}">Type {E(t["code"])} ({E(t["bedrooms"])}-bedroom)</option>' for t in types_out)
 
-    # ---- site plan (only official, with credit) ----
-    sp = proj.get("sitePlan")
+    # ---- site plan + facilities (only official, with credit) ----
+    sp, fac = proj.get("sitePlan"), proj.get("facilities")
     site_plan = ""
     if sp and sp.get("image") and sp.get("status") == "developer-confirmed":
-        site_plan = (f'<section class="nl-sec" id="site-plan"><div class="wrap nl-reveal"><p class="nl-kicker">Site plan &amp; facilities</p>'
-                     f'<h2 class="nl-h2">Site plan</h2><img src="{E(sp["image"])}" alt="{E(proj["name"])} site plan" loading="lazy" style="margin-top:28px;border-radius:12px">'
-                     f'<p class="fp-credit">{E(sp.get("credit", "Developer site plan."))}</p></div></section>')
+        groups = ""
+        if fac and fac.get("status") == "developer-confirmed":
+            groups = '<div class="nl-fac">' + "".join(
+                f'<div><p class="fp-gh">{E(g["name"])}</p><ul>' + "".join(f"<li>{E(i)}</li>" for i in g["items"]) + "</ul></div>"
+                for g in fac["groups"]) + "</div>"
+        site_plan = (f'<section class="nl-sec" id="site-plan" aria-labelledby="sp-h"><div class="wrap nl-reveal"><p class="nl-kicker">Site plan &amp; facilities</p>'
+                     f'<h2 class="nl-h2" id="sp-h">{E(sum(len(g["items"]) for g in fac["groups"]) if fac else "")} facilities across five zones</h2>'
+                     f'<p class="nl-intro">Fourteen low-rise blocks set around a 50 m lap pool and gardens, between Woodlands Drive 17 and the Woodlands park connector.</p>'
+                     f'<figure class="nl-site"><img src="{E(sp["image"])}" alt="{E(proj["name"])} site plan showing the 14 blocks, pools and facilities" loading="lazy" width="{E(sp.get("width", 2382))}" height="{E(sp.get("height", 1684))}" data-zoom>'
+                     f'<figcaption class="fp-credit">{E(sp.get("credit", "Developer site plan."))}</figcaption></figure>{groups}</div></section>')
+        if not fac:
+            site_plan = site_plan.replace("None facilities across five zones", "Site plan")
 
     # ---- hero image (only approved images, with credit) ----
     hero = proj.get("hero", {})

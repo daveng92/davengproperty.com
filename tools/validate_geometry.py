@@ -166,7 +166,15 @@ def validate(geo):
             if o["at"] < e - 1e-6 and o["at"] + o["width"] > s + 1e-6:
                 errors.append(f"openings overlap on wall {wid}")
         spans.setdefault(wid, []).append((o["at"], o["at"] + o["width"]))
-    if not any(o.get("main") for o in openings):
+    for i, gp in enumerate(geo.get("gaps", [])):
+        if gp.get("kind") not in ("door", "sliding", "window", "opening", "parapet"):
+            errors.append(f"gap {i}: unknown kind {gp.get('kind')}")
+        if math.dist(gp["a"], gp["b"]) < 0.2:
+            errors.append(f"gap {i}: shorter than 0.2 m")
+    for i, sd in enumerate(geo.get("solids", [])):
+        if len(sd.get("polygon", [])) < 3 or self_intersects(sd["polygon"]):
+            errors.append(f"wall shape {i}: not a simple polygon")
+    if not any(o.get("main") for o in openings + geo.get("gaps", [])):
         warnings.append("no opening marked as the main entrance (main: true)")
     room_by = {r["id"]: r for r in rooms}
     for f in geo.get("furniture", []):
@@ -178,8 +186,9 @@ def validate(geo):
         bad = [p for p in footprint(f) if not inside(p, r["polygon"], 0.02)]
         if bad:
             errors.append(f"furniture {f['type']} in {r['id']} does not fit inside the room")
-    traced = sum(r["_area"] for r in rooms)
-    info.append(f"traced floor area (rooms only, excl. walls): {traced:.1f} m2 = {traced * SQFT_PER_SQM:.0f} sqft")
+    # official strata area excludes A/C and RC ledges and voids, so leave those out of the comparison
+    traced = sum(r["_area"] for r in rooms if r.get("kind") != "ledge" and r.get("strata", True))
+    info.append(f"traced strata floor area (rooms only, excl. walls, ledges, voids): {traced:.1f} m2 = {traced * SQFT_PER_SQM:.0f} sqft")
     off = geo.get("officialAreaSqft")
     if off:
         # official strata area includes walls, so the traced internal area should be a little smaller
