@@ -22,7 +22,12 @@ Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026 (
 - Furniture rebuilt as detailed, realistic pieces (legs, cushions, pillows and duvets, cabinet doors and handles, sink, hob and hood, WC, basins, glass showers, washer, chairs, wood and fabric textures) for all eight unit types; still drawn in code, no downloads.
 - Site model: compass ring with sunrise/sunset sides, the sun's daily path and position, sun on every storey (per-floor strips and a "sun on each floor now" colour mode), strong unit-type colours; intro video re-rendered.
 - Fixed: the "To be confirmed" facts legend had been overwritten by the site legend.
-- Tests: 161/161 passing.
+- Facts checked against CDL's briefing deck: vacant possession 28 Feb 2032, District 25, Blk 21–47, lease from 24 Nov 2025, 352 car park lots, consultants, show units, Green Mark.
+- Agent details moved to a footer paragraph (name, CEA no., Huttons and licence, contact) with a "subject to change / does not depict the actual unit" disclaimer; no agent photos; neutral "we" wording; WhatsApp messages no longer name the agent.
+- Location map from the deck with drag, zoom, rotate (buttons, mouse, touch, keys) and the legend as text; artist's impressions on facilities (hover preview, click to open); interior design gallery; 3D finishes and fittings restyled to the deck's interior design. Deck images are gated (not public until cleared).
+- Enquiries to a Google Sheet via Apps Script with an instant email alert (setup: LEADS.md).
+- 30 s 9:16 TikTok video from our own 3D renders (tools/capture_tiktok.mjs + tools/make_tiktok.sh).
+- Tests: 178/178 passing.
 
 ## Pending
 - Dave's approval of the eight models and of the site model / sun study; permission to use developer plans in adverts; developer name/tenure/dates from the e-brochure.

@@ -56,3 +56,14 @@ Still not in any developer document: developer name, tenure, site area, district
 | HDB, list of EC sites sold (hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf) | Government record of the land sale | **Confirmed** (status `official-record`): successful tenderer CDL Divine Pte. Ltd.; lease 99 years; land area 25,207.2 sq m (≈ 271,328 sq ft); parcel Woodlands E8; awarded 26 Aug 2025 |
 
 Still to confirm from CDL's own launch materials (e-brochure, registration or e-application page): district/postal code, expected TOP, showflat address and opening date, e-application and booking dates, prices.
+
+
+## Developer briefing deck (received 8 Dec 2026)
+
+"Wynwood Grand – Virtual Brief For JMA" (59 pages). **Every page is marked "Strictly private and confidential … Not for circulation and sales purposes."**
+
+Used for facts (now `developer-confirmed`): developer CDL Divine Pte Ltd (wholly owned by City Developments Limited); District 25; Blk 21–47 (odd) Woodlands Drive 17 (the deck lists "42"; its own site plan shows Blk 43); 99-year lease from 24 Nov 2025; land 25,207.2 sq m / 271,330 sq ft; expected vacant possession 28 Feb 2032 (replaces the 2030–2031 TOP from a 99.co page); 352 car park lots (4 EV, 6 accessible, 2 ECDC); unit mix (matches); 84% north-south facing; Green Mark Platinum SLE; consultants; show units 3PS1 and 4PS2; interior provisions.
+
+Images taken from it (`projects/wynwood-grand/images/developer/`, **not committed to git**): location map (p.11), artist's impressions (pp.23–28, 41–46), interior design (pp.49–52). They appear only in builds without `--no-developer-images`; a release build is blocked until `developerMaterials.clearedForPublicUse` is true. The public preview is built with `--no-developer-images`.
+
+Not used anywhere: the payment account details (p.58).

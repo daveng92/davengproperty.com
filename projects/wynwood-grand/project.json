@@ -15,9 +15,9 @@
   "hero": {
     "eyebrow": "Executive Condominium · Woodlands",
     "headline": "See the layout before you step inside.",
-    "sub": "A 3D model of every unit type, each checked against the developer's official plan, plus the official plans themselves and preview appointments with an independent agent who will walk you through EC eligibility and the numbers.",
-    "image": null,
-    "imageCredit": null
+    "sub": "A 3D model of every unit type, each checked against the developer's floor plans, with a walk-through, the sun on every block and floor, and preview appointments.",
+    "image": "/projects/wynwood-grand/images/developer/aqua-sanctuary.webp",
+    "imageCredit": "Artist's impression of Aqua Sanctuary, from the developer's project briefing"
   },
   "preview": {
     "status": "third-party",
@@ -43,21 +43,20 @@
     {
       "key": "location",
       "label": "Address",
-      "value": "Woodlands Drive 17",
+      "value": "Blk 21 to 47 (odd numbers), Woodlands Drive 17",
       "status": "developer-confirmed",
       "sources": [
-        "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026)"
-      ]
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8 (lists '41, 42, 45'; the deck's own site plan p.22 shows Blk 43)"
+      ],
+      "note": "Checked against the developer's briefing deck, 8 Dec 2026."
     },
     {
       "key": "district",
       "label": "District",
       "value": "District 25 (Woodlands)",
-      "status": "third-party",
+      "status": "developer-confirmed",
       "sources": [
-        "edgeprop.sg",
-        "propertyinsider.sg",
-        "woodlandsdrive-ec.com (99.co marketing page, checked 8 Dec 2026)"
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8"
       ],
       "note": "Not in the developer documents or the HDB record; still to be confirmed."
     },
@@ -73,12 +72,13 @@
     {
       "key": "blocks",
       "label": "Blocks",
-      "value": "14 blocks, 8 storeys of homes",
+      "value": "14 blocks of 8 storeys, basement car parks, landscape deck, childcare centre (ECDC)",
       "status": "developer-confirmed",
       "sources": [
-        "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026) (Blk 21 to 47)",
-        "Wynwood Grand Brochure Plans (2026_1127, 8 pages) (units #01 to #08)"
-      ]
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8",
+        "Site plan"
+      ],
+      "note": "Checked against the developer's briefing deck, 8 Dec 2026."
     },
     {
       "key": "unitMix",
@@ -99,54 +99,101 @@
       ]
     },
     {
-      "key": "mrt",
-      "label": "Nearest MRT",
-      "value": "Woodlands South MRT station (Thomson-East Coast Line)",
+      "key": "showUnits",
+      "label": "Show units",
+      "value": "3PS1 (3-Bedroom Premium + Study, 883 sq ft) and 4PS2 (4-Bedroom Premium + Study, 1,173 sq ft)",
       "status": "developer-confirmed",
       "sources": [
-        "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026) shows Woodlands South MRT Station beside Woodlands Drive 17"
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), pp.33-34"
+      ]
+    },
+    {
+      "key": "mrt",
+      "label": "Nearest MRT",
+      "value": "Woodlands South MRT station (Thomson-East Coast Line), about 5 minutes' walk",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.13 and p.56"
       ],
       "note": "No walking time shown: not stated by the developer."
     },
     {
       "key": "developer",
       "label": "Developer",
-      "value": "CDL Divine Pte. Ltd. (City Developments Limited group)",
-      "status": "official-record",
+      "value": "CDL Divine Pte. Ltd., a wholly owned subsidiary of City Developments Limited",
+      "status": "developer-confirmed",
       "sources": [
-        "HDB, list of EC sites sold (https://www.hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf): Woodlands Drive 17, parcel Woodlands E8, awarded 26 Aug 2025, successful tenderer 'CDL Divine Pte. Ltd.'",
-        "City Developments Limited named as the bidder: ERA Singapore commentary 5 Aug 2025; EdgeProp"
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8",
+        "HDB list of EC sites sold (successful tenderer CDL Divine Pte. Ltd.)"
       ],
       "note": "Checked 8 Dec 2026. woodlandsdrive-ec.com is a 99.co marketing page, not the developer's site."
     },
     {
       "key": "tenure",
       "label": "Tenure",
-      "value": "99-year leasehold",
-      "status": "official-record",
+      "value": "99-year leasehold from 24 November 2025",
+      "status": "developer-confirmed",
       "sources": [
-        "HDB, list of EC sites sold (https://www.hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf): Woodlands Drive 17, parcel Woodlands E8, awarded 26 Aug 2025, lease term 99 years"
-      ],
-      "note": "Checked 8 Dec 2026."
-    },
-    {
-      "key": "siteArea",
-      "label": "Site area",
-      "value": "25,207.2 sq m (about 271,328 sq ft)",
-      "status": "official-record",
-      "sources": [
-        "HDB, list of EC sites sold (https://www.hdb.gov.sg/-/media/doc/PLG/EC-Sites-Sold-26-Sep-2025.pdf): Woodlands Drive 17, parcel Woodlands E8, awarded 26 Aug 2025, land area 25,207.2 sq m"
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8",
+        "HDB list of EC sites sold (lease 99 years)"
       ],
       "note": "Checked 8 Dec 2026."
     },
     {
       "key": "top",
-      "label": "Expected TOP",
-      "value": null,
-      "status": "pending",
+      "label": "Expected vacant possession",
+      "value": "28 February 2032",
+      "status": "developer-confirmed",
       "sources": [
-        "edgeprop.sg estimates Q1 2030",
-        "woodlandsdrive-ec.com (99.co marketing page, 8 Dec 2026): 2030-2031"
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8"
+      ],
+      "note": "Replaces third-party TOP estimates (2030-2031 on a 99.co page)."
+    },
+    {
+      "key": "siteArea",
+      "label": "Site area",
+      "value": "25,207.2 sq m (271,330 sq ft, estimated)",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8 (est. land area)",
+        "HDB list of EC sites sold (25,207.2 sq m)"
+      ],
+      "note": "Checked 8 Dec 2026."
+    },
+    {
+      "key": "carpark",
+      "label": "Car park",
+      "value": "352 lots, including 4 with EV charging, 6 accessible and 2 for the childcare centre",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.8"
+      ]
+    },
+    {
+      "key": "greenMark",
+      "label": "Green Mark",
+      "value": "BCA Green Mark Platinum, Super Low Energy Building",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.29 and p.56"
+      ]
+    },
+    {
+      "key": "orientation",
+      "label": "Orientation",
+      "value": "84% of homes face true north-south",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.20"
+      ]
+    },
+    {
+      "key": "team",
+      "label": "Project team",
+      "value": "Architect ADDP Architects · Landscape Ecoplan Asia · Builder Woh Hup · Interior design Index Design",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), pp.4-5"
       ]
     },
     {
@@ -242,7 +289,85 @@
           "Habitat Green"
         ]
       }
-    ]
+    ],
+    "images": {
+      "Grand Drop-off (basement)": {
+        "src": "/projects/wynwood-grand/images/developer/grand-dropoff-arrival-suite.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/grand-dropoff-arrival-suite-sm.webp"
+      },
+      "Arrival Suite": {
+        "src": "/projects/wynwood-grand/images/developer/grand-dropoff-arrival-suite.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/grand-dropoff-arrival-suite-sm.webp"
+      },
+      "Arrival Water Court": {
+        "src": "/projects/wynwood-grand/images/developer/arrival-water-court.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/arrival-water-court-sm.webp"
+      },
+      "50 m Lap Pool": {
+        "src": "/projects/wynwood-grand/images/developer/lap-pool-50m.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/lap-pool-50m-sm.webp"
+      },
+      "Floating Lounge": {
+        "src": "/projects/wynwood-grand/images/developer/lounge-pool-floating-lounge.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/lounge-pool-floating-lounge-sm.webp"
+      },
+      "Lounge Pool": {
+        "src": "/projects/wynwood-grand/images/developer/lounge-pool-floating-lounge.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/lounge-pool-floating-lounge-sm.webp"
+      },
+      "Water Lily Play": {
+        "src": "/projects/wynwood-grand/images/developer/water-lily-play.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/water-lily-play-sm.webp"
+      },
+      "Kids Pool": {
+        "src": "/projects/wynwood-grand/images/developer/water-lily-play.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/water-lily-play-sm.webp"
+      },
+      "Gourmet Pavilion": {
+        "src": "/projects/wynwood-grand/images/developer/gourmet-pavilion.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/gourmet-pavilion-sm.webp"
+      },
+      "Luminous Lounge": {
+        "src": "/projects/wynwood-grand/images/developer/luminous-lounge-forest-lawn.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/luminous-lounge-forest-lawn-sm.webp"
+      },
+      "Forest Lawn": {
+        "src": "/projects/wynwood-grand/images/developer/luminous-lounge-forest-lawn.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/luminous-lounge-forest-lawn-sm.webp"
+      },
+      "Wynwood Suite": {
+        "src": "/projects/wynwood-grand/images/developer/wynwood-suite.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/wynwood-suite-sm.webp"
+      },
+      "Gymnasium": {
+        "src": "/projects/wynwood-grand/images/developer/gymnasium.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/gymnasium-sm.webp"
+      },
+      "Culinary Pavilion": {
+        "src": "/projects/wynwood-grand/images/developer/culinary-pavilion.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/culinary-pavilion-sm.webp"
+      }
+    },
+    "groupImages": {
+      "Aqua": {
+        "src": "/projects/wynwood-grand/images/developer/aqua-sanctuary.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/aqua-sanctuary-sm.webp"
+      },
+      "Club Wynwood": {
+        "src": "/projects/wynwood-grand/images/developer/club-wynwood.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/club-wynwood-sm.webp"
+      },
+      "Arrival": {
+        "src": "/projects/wynwood-grand/images/developer/grand-dropoff-arrival-suite.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/grand-dropoff-arrival-suite-sm.webp"
+      },
+      "Exploration": {
+        "src": "/projects/wynwood-grand/images/developer/gourmet-pavilion.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/gourmet-pavilion-sm.webp"
+      }
+    },
+    "imageCredit": "Artist's impressions from the developer's project briefing. For illustration only; subject to change.",
+    "imageSource": "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), pp.23-28 and 41-46"
   },
   "location": {
     "mapQuery": "Woodlands Drive 17, Singapore",
@@ -253,12 +378,118 @@
       "Woodlands (SLE) Park Connector",
       "Seletar Expressway (SLE)"
     ],
-    "nearbySource": "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026)"
+    "nearbySource": "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026)",
+    "map": {
+      "image": "/projects/wynwood-grand/images/developer/location-map.webp",
+      "width": 2359,
+      "height": 1879,
+      "source": "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), p.11",
+      "legend": [
+        [
+          "Connectivity",
+          [
+            "Seletar Expressway (SLE)",
+            "Bukit Timah Expressway (BKE)",
+            "Future North-South Corridor",
+            "Woodlands South MRT Station (TEL)",
+            "Woodlands MRT Station (TEL / NSL)",
+            "Woodlands North MRT Station (TEL / future RTS Link)",
+            "Woodlands Integrated Transport Hub"
+          ]
+        ],
+        [
+          "Education",
+          [
+            "Innova Primary School",
+            "Christ Church Secondary School",
+            "Republic Polytechnic",
+            "Future Yishun Innova Junior College",
+            "Singapore American School"
+          ]
+        ],
+        [
+          "Work",
+          [
+            "Northern Agri-Tech and Food Corridor",
+            "Woodlands Regional Centre",
+            "Woods Square"
+          ]
+        ],
+        [
+          "Recreation",
+          [
+            "Causeway Point",
+            "Vista Point",
+            "Woodlands North Plaza"
+          ]
+        ],
+        [
+          "Nature",
+          [
+            "Admiralty Park",
+            "Vista Park",
+            "Future WoodsVista Gallery",
+            "Woodlands Waterfront Park"
+          ]
+        ],
+        [
+          "Wellness",
+          [
+            "Woodlands Hospital",
+            "Woodlands Polyclinic"
+          ]
+        ]
+      ],
+      "note": "Map from the developer's project briefing, based on OneMap (December 2026). For general information only and not drawn to scale; amenities may change. For home-to-school distances and school admission, check with the relevant authorities.",
+      "mrtLine": "Thomson-East Coast Line from Woodlands South (about 5 minutes' walk): Woodlands 1 stop, Woodlands North / RTS Link 2 stops, Caldecott 6, Stevens 7, Orchard 10, Outram Park 13."
+    }
   },
   "disclosures": {
-    "notDeveloper": "This is an independent agent's page. It is not the developer's official website. Information is compiled from public sources and developer materials and may change; always refer to the developer's official documents.",
+    "notDeveloper": null,
     "visualisation": "3D visualisation is for illustrative purposes only and is based on the available developer floor plan. Furniture, finishes, proportions and other visual details may differ from the actual property. Furniture shown is not included in the sale. Refer to official developer documents for confirmed specifications.",
     "prices": "No prices are shown. Prices and availability are set by the developer at launch; ask for the latest official price list.",
     "plans": "Floor plans are the developer's. Area includes balcony and private enclosed space (PES) where applicable and excludes the RC ledge and A/C ledge. Plans are subject to change as may be required by the relevant authorities and to final survey. The Sale and Purchase Agreement contains the entire agreement between the developer and the purchaser."
+  },
+  "developerMaterials": {
+    "source": "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026)",
+    "marking": "Every page is marked 'Strictly private and confidential. Information subject to change without prior notice. Not for circulation and sales purposes.'",
+    "imagesUsed": true,
+    "clearedForPublicUse": false,
+    "note": "Artist's impressions, the location map and interior images come from this deck. A release build is blocked until Dave confirms in writing that CDL (or Huttons as appointed agency) allows their public use, then sets clearedForPublicUse to true."
+  },
+  "interiors": {
+    "title": "Serene Sanctuary interiors",
+    "credit": "Developer's interior design images (Index Design). For illustration only: fridge and washer/dryer are not provided; finishes and brands are subject to the developer's selection.",
+    "items": [
+      {
+        "src": "/projects/wynwood-grand/images/developer/interior-concept.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/interior-concept-sm.webp",
+        "caption": "Design concept: timeless, calm, minimalist"
+      },
+      {
+        "src": "/projects/wynwood-grand/images/developer/interior-kitchen.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/interior-kitchen-sm.webp",
+        "caption": "Kitchen, and dining storage cabinet (4- and 5-bedroom)"
+      },
+      {
+        "src": "/projects/wynwood-grand/images/developer/interior-bathrooms.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/interior-bathrooms-sm.webp",
+        "caption": "Master and common bathrooms"
+      },
+      {
+        "src": "/projects/wynwood-grand/images/developer/interior-wardrobes.webp",
+        "thumb": "/projects/wynwood-grand/images/developer/interior-wardrobes-sm.webp",
+        "caption": "Master and common wardrobes"
+      }
+    ],
+    "provisions": [
+      "Compressed quartz kitchen and vanity countertops",
+      "Kuche smart gas hob, telescopic hood and built-in oven",
+      "Rigel and Hansgrohe sanitary wares and fittings",
+      "Wardrobe side compartment with swing mirror and drawers (master bedroom)",
+      "Extra dining storage cabinet with countertop (all 4- and 5-bedroom units)",
+      "Smart home: gateway, digital lockset, air-con and lighting control, IP camera"
+    ],
+    "source": "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), pp.49-55 and p.31"
   }
 }
