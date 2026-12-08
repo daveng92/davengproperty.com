@@ -6,48 +6,254 @@
   "path": "/wynwood-grand/",
   "canonical": "https://davengproperty.com/wynwood-grand/",
   "publish": false,
-  "showThirdPartyFacts": true,
+  "showThirdPartyFacts": false,
   "seo": {
     "title": "Wynwood Grand EC | Floor Plans, Preview & 3D Unit Layouts | Dave Ng",
-    "description": "Wynwood Grand executive condominium at Woodlands Drive 17. Request the official floor plans, explore unit layouts and book a showflat preview with Dave Ng (Huttons, CEA R069350A).",
+    "description": "Wynwood Grand EC at Woodlands Drive 17: 430 homes in 14 blocks, 3- to 5-bedroom layouts from 829 to 1,313 sq ft. Official floor plans, a 3D layout explorer and showflat appointments with Dave Ng (Huttons, CEA R069350A).",
     "ogImage": null
   },
   "hero": {
     "eyebrow": "Executive Condominium · Woodlands",
     "headline": "See the layout before you step inside.",
-    "sub": "Official floor plans, unit-by-unit layouts and preview appointments for Wynwood Grand, with an independent agent who will walk you through EC eligibility and the numbers.",
+    "sub": "Official floor plans for all eight unit types, an interactive 3D model checked against the developer's plan, and preview appointments with an independent agent who will walk you through EC eligibility and the numbers.",
     "image": null,
     "imageCredit": null
   },
   "preview": {
     "status": "third-party",
     "text": "Preview expected from 11 December 2026",
-    "sources": ["propertyinsider.sg (reported 11-27 Dec 2026 e-application)", "thelistingcolony.com", "newlaunchescondo.sg"],
+    "sources": [
+      "propertyinsider.sg (reported 11-27 Dec 2026 e-application)",
+      "thelistingcolony.com",
+      "newlaunchescondo.sg"
+    ],
     "note": "Not yet confirmed against developer materials. Some sites still say 1Q 2027."
   },
   "facts": [
-    { "key": "developer", "label": "Developer", "value": "City Developments Limited (CDL), through CDL Divine Pte Ltd", "status": "third-party", "sources": ["edgeprop.sg", "wynwood-grandec.sg"] },
-    { "key": "location", "label": "Location", "value": "Woodlands Drive 17, District 25", "status": "third-party", "sources": ["edgeprop.sg", "propertyinsider.sg", "allurehomes.sg"] },
-    { "key": "tenure", "label": "Tenure", "value": "99-year leasehold", "status": "third-party", "sources": ["edgeprop.sg", "propertyinsider.sg"] },
-    { "key": "type", "label": "Type", "value": "Executive Condominium (EC)", "status": "third-party", "sources": ["edgeprop.sg", "URA land sale (EC site)"] },
-    { "key": "units", "label": "Number of homes", "value": "About 430", "status": "third-party", "sources": ["edgeprop.sg", "CDL operational update Nov 2026 (as reported by wynwood-grandec.sg)"] },
-    { "key": "unitMix", "label": "Unit types", "value": "3-, 4- and 5-bedroom", "status": "third-party", "sources": ["allurehomes.sg citing PropNex project ebook", "wynwoodgrand-ec.com.sg"] },
-    { "key": "siteArea", "label": "Site area", "value": "About 25,207 sq m", "status": "third-party", "sources": ["propertyreviewsg.com quoting the URA tender", "ec-wynwood-grand.com"], "note": "Confirm against URA tender notice." },
-    { "key": "mrt", "label": "Nearest MRT", "value": "Woodlands South (Thomson-East Coast Line)", "status": "third-party", "sources": ["edgeprop.sg", "propertyinsider.sg"], "note": "Walking time not shown: sources differ (290 m to 460 m)." },
-    { "key": "top", "label": "Expected TOP", "value": null, "status": "pending", "sources": ["edgeprop.sg estimates Q1 2030"], "note": "Hide until developer confirms." },
-    { "key": "blocks", "label": "Blocks", "value": null, "status": "pending", "sources": ["14 blocks of 8 storeys (allurehomes.sg, propertyguru)", "5 blocks of 8 storeys (ec-wynwood-grand.com)"], "note": "Sources conflict." },
-    { "key": "showflat", "label": "Showflat", "value": null, "status": "pending", "sources": ["propertyinsider.sg: shared with Solano Grand at Sembawang Vista"], "note": "Confirm address and opening hours." }
+    {
+      "key": "type",
+      "label": "Type",
+      "value": "Executive Condominium (EC)",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026): 'Luxury Executive Condominium'"
+      ]
+    },
+    {
+      "key": "location",
+      "label": "Address",
+      "value": "Woodlands Drive 17",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026)"
+      ]
+    },
+    {
+      "key": "district",
+      "label": "District",
+      "value": "District 25 (Woodlands)",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "propertyinsider.sg"
+      ]
+    },
+    {
+      "key": "units",
+      "label": "Number of homes",
+      "value": "430",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Brochure Plans (2026_1127, 8 pages): sum of every unit listed per type (24+120+16+32+104+32+80+22)"
+      ]
+    },
+    {
+      "key": "blocks",
+      "label": "Blocks",
+      "value": "14 blocks, 8 storeys of homes",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026) (Blk 21 to 47)",
+        "Wynwood Grand Brochure Plans (2026_1127, 8 pages) (units #01 to #08)"
+      ]
+    },
+    {
+      "key": "unitMix",
+      "label": "Unit mix",
+      "value": "160 three-bedroom · 248 four-bedroom · 22 five-bedroom",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Brochure Plans (2026_1127, 8 pages)"
+      ]
+    },
+    {
+      "key": "sizes",
+      "label": "Unit sizes",
+      "value": "77 to 122 sq m (829 to 1,313 sq ft)",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Brochure Plans (2026_1127, 8 pages)"
+      ]
+    },
+    {
+      "key": "mrt",
+      "label": "Nearest MRT",
+      "value": "Woodlands South MRT station (Thomson-East Coast Line)",
+      "status": "developer-confirmed",
+      "sources": [
+        "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026) shows Woodlands South MRT Station beside Woodlands Drive 17"
+      ],
+      "note": "No walking time shown: not stated by the developer."
+    },
+    {
+      "key": "developer",
+      "label": "Developer",
+      "value": "City Developments Limited (CDL), through CDL Divine Pte Ltd",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "wynwood-grandec.sg"
+      ],
+      "note": "Not named in the two documents supplied."
+    },
+    {
+      "key": "tenure",
+      "label": "Tenure",
+      "value": "99-year leasehold",
+      "status": "third-party",
+      "sources": [
+        "edgeprop.sg",
+        "propertyinsider.sg"
+      ]
+    },
+    {
+      "key": "siteArea",
+      "label": "Site area",
+      "value": "About 25,207 sq m",
+      "status": "third-party",
+      "sources": [
+        "propertyreviewsg.com quoting the URA tender"
+      ]
+    },
+    {
+      "key": "top",
+      "label": "Expected TOP",
+      "value": null,
+      "status": "pending",
+      "sources": [
+        "edgeprop.sg estimates Q1 2030"
+      ]
+    },
+    {
+      "key": "showflat",
+      "label": "Showflat",
+      "value": null,
+      "status": "pending",
+      "sources": [
+        "propertyinsider.sg: shared with Solano Grand at Sembawang Vista"
+      ]
+    }
   ],
-  "sitePlan": null,
-  "facilities": null,
+  "sitePlan": {
+    "status": "developer-confirmed",
+    "image": "/projects/wynwood-grand/images/site-plan.webp",
+    "width": 2382,
+    "height": 1684,
+    "credit": "Developer's site plan. Building Plan CX ES No. ES20260521-50017-CG01, dated 30 October 2026. The renderings of the units are for illustrative purposes only; all plans are subject to amendments and all areas and measurements are approximate and subject to final survey."
+  },
+  "facilities": {
+    "status": "developer-confirmed",
+    "source": "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026)",
+    "groups": [
+      {
+        "name": "Arrival",
+        "items": [
+          "Grand Drop-off (basement)",
+          "Arrival Suite",
+          "Arrival Water Court",
+          "Early Childhood Development Centre (basement)"
+        ]
+      },
+      {
+        "name": "Exploration",
+        "items": [
+          "Hammock Garden",
+          "Play Court",
+          "Kids Adventure",
+          "Family Lawn",
+          "Relaxation Court",
+          "Leisure Lawn",
+          "Gourmet Pavilion",
+          "Luminous Lounge",
+          "Community Alcove",
+          "Forest Lawn"
+        ]
+      },
+      {
+        "name": "Aqua",
+        "items": [
+          "50 m Lap Pool",
+          "Relaxation Pool",
+          "Spa Pool",
+          "Hydrojets",
+          "Bubbling Pool",
+          "Lounge Pool",
+          "Floating Lounge",
+          "Sunken Lounge",
+          "Kids Pool",
+          "Water Lily Play",
+          "Pool Cabana",
+          "Relaxation Deck",
+          "Aqua Deck",
+          "Garden Boardwalk"
+        ]
+      },
+      {
+        "name": "Club Wynwood",
+        "items": [
+          "Wynwood Suite",
+          "Gymnasium",
+          "Sprout Club",
+          "Free Form Studio",
+          "Co-working Idea Studio",
+          "Changing Room with Steam Room",
+          "Culinary Pavilion"
+        ]
+      },
+      {
+        "name": "Social",
+        "items": [
+          "Tennis Court",
+          "Jogging Trail",
+          "Fitness Patio",
+          "Active Court",
+          "Yoga Deck",
+          "Outdoor Fitness",
+          "Grow Garden",
+          "Grow Lounge",
+          "Social Lawn",
+          "Firefly Garden",
+          "Rain Garden Cove",
+          "Habitat Green"
+        ]
+      }
+    ]
+  },
   "location": {
     "mapQuery": "Woodlands Drive 17, Singapore",
     "mapEmbed": "https://www.google.com/maps?q=Woodlands+Drive+17,+Singapore&output=embed",
-    "nearby": []
+    "nearby": [
+      "Woodlands South MRT station",
+      "Woodlands Healing Garden",
+      "Woodlands (SLE) Park Connector",
+      "Seletar Expressway (SLE)"
+    ],
+    "nearbySource": "Wynwood Grand Site Plan (Building Plan CX ES No. ES20260521-50017-CG01, dated 30 Oct 2026)"
   },
   "disclosures": {
     "notDeveloper": "This is an independent agent's page. It is not the developer's official website. Information is compiled from public sources and developer materials and may change; always refer to the developer's official documents.",
     "visualisation": "3D visualisation is for illustrative purposes only and is based on the available developer floor plan. Furniture, finishes, proportions and other visual details may differ from the actual property. Furniture shown is not included in the sale. Refer to official developer documents for confirmed specifications.",
-    "prices": "No prices are shown. Prices and availability are set by the developer at launch; ask for the latest official price list."
+    "prices": "No prices are shown. Prices and availability are set by the developer at launch; ask for the latest official price list.",
+    "plans": "Floor plans are the developer's. Area includes balcony and private enclosed space (PES) where applicable and excludes the RC ledge and A/C ledge. Plans are subject to change as may be required by the relevant authorities and to final survey. The Sale and Purchase Agreement contains the entire agreement between the developer and the purchaser."
   }
 }

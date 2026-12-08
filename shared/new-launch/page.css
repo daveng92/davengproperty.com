@@ -191,3 +191,10 @@ dialog.fp-zoom button{position:sticky;top:8px;float:right;margin:8px;min-height:
 .js .nl-reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
 .js .nl-reveal.in{opacity:1;transform:none}
 .nl-review{background:#7a231b;color:#fff;font-size:12.5px;font-weight:600;text-align:center;padding:6px 12px}
+
+/* site plan + facilities */
+.nl-site{margin:28px 0 0}
+.nl-site img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.nl-fac{display:grid;gap:22px;margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.nl-fac ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14.5px;color:var(--ink-2)}
+.fp-name{margin:2px 0 0;font-size:14px;font-weight:600;color:var(--gold-600)}

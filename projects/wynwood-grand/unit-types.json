@@ -1,18 +1,229 @@
 {
   "_note": "One entry per official unit type, copied from the developer's floor plan book. Leave empty until the official plans are in hand: nothing here is guessed. 'plan' is the official 2D plan image in floor-plans/ (only if we have the right to show it). 'geometry' is the traced 3D file in geometry/; it is only shown if tools/validate_geometry.py says it is publishable.",
-  "_example": {
-    "code": "A1",
-    "bedrooms": 3,
-    "bathrooms": 2,
-    "study": false,
-    "balcony": true,
-    "areaSqft": 0,
-    "areaSqm": 0,
-    "status": "developer-confirmed",
-    "source": "Developer floor plan book, page 0",
-    "plan": "floor-plans/A1.webp",
-    "geometry": "geometry/A1.json",
-    "features": []
-  },
-  "types": []
+  "types": [
+    {
+      "code": "3D1",
+      "name": "3-Bedroom Deluxe",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "study": false,
+      "balcony": true,
+      "areaSqm": 77,
+      "areaSqft": 829,
+      "homes": 24,
+      "stacks": [
+        "02",
+        "38",
+        "41"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 1",
+      "plan": "floor-plans/3D1.webp",
+      "planCredit": "Developer's floor plan, 3-Bedroom Deluxe Type 3D1. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter"
+      ]
+    },
+    {
+      "code": "3PS1",
+      "name": "3-Bedroom Premium + Study",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "study": true,
+      "balcony": true,
+      "areaSqm": 82,
+      "areaSqft": 883,
+      "homes": 120,
+      "stacks": [
+        "05",
+        "06",
+        "09",
+        "13",
+        "18",
+        "22",
+        "26",
+        "30",
+        "34",
+        "37",
+        "42",
+        "46",
+        "49",
+        "50",
+        "53"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 2",
+      "plan": "floor-plans/3PS1.webp",
+      "planCredit": "Developer's floor plan, 3-Bedroom Premium + Study Type 3PS1. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter",
+        "Separate WC (utility)"
+      ],
+      "geometry": "geometry/3PS1.json"
+    },
+    {
+      "code": "3PS2",
+      "name": "3-Bedroom Premium + Study",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "study": true,
+      "balcony": true,
+      "areaSqm": 85,
+      "areaSqft": 915,
+      "homes": 16,
+      "stacks": [
+        "27",
+        "36"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 3",
+      "plan": "floor-plans/3PS2.webp",
+      "planCredit": "Developer's floor plan, 3-Bedroom Premium + Study Type 3PS2. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter",
+        "Separate WC (utility)"
+      ]
+    },
+    {
+      "code": "4P1",
+      "name": "4-Bedroom Premium",
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "study": false,
+      "balcony": true,
+      "areaSqm": 99,
+      "areaSqft": 1066,
+      "homes": 32,
+      "stacks": [
+        "14",
+        "17",
+        "25",
+        "29"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 4",
+      "plan": "floor-plans/4P1.webp",
+      "planCredit": "Developer's floor plan, 4-Bedroom Premium Type 4P1. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter",
+        "Separate WC (utility)"
+      ]
+    },
+    {
+      "code": "4P2",
+      "name": "4-Bedroom Premium",
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "study": false,
+      "balcony": true,
+      "areaSqm": 100,
+      "areaSqft": 1076,
+      "homes": 104,
+      "stacks": [
+        "03",
+        "07",
+        "12",
+        "19",
+        "24",
+        "39",
+        "40",
+        "43",
+        "44",
+        "47",
+        "48",
+        "52",
+        "54"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 5",
+      "plan": "floor-plans/4P2.webp",
+      "planCredit": "Developer's floor plan, 4-Bedroom Premium Type 4P2. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter",
+        "Separate WC (utility)"
+      ],
+      "geometry": "geometry/4P2.json"
+    },
+    {
+      "code": "4PS1",
+      "name": "4-Bedroom Premium + Study",
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "study": true,
+      "balcony": true,
+      "areaSqm": 108,
+      "areaSqft": 1163,
+      "homes": 32,
+      "stacks": [
+        "10",
+        "21",
+        "33",
+        "45"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 6",
+      "plan": "floor-plans/4PS1.webp",
+      "planCredit": "Developer's floor plan, 4-Bedroom Premium + Study Type 4PS1. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter",
+        "Separate WC (utility)"
+      ]
+    },
+    {
+      "code": "4PS2",
+      "name": "4-Bedroom Premium + Study",
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "study": true,
+      "balcony": true,
+      "areaSqm": 109,
+      "areaSqft": 1173,
+      "homes": 80,
+      "stacks": [
+        "04",
+        "08",
+        "11",
+        "15",
+        "16",
+        "20",
+        "23",
+        "28",
+        "35",
+        "51"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 7",
+      "plan": "floor-plans/4PS2.webp",
+      "planCredit": "Developer's floor plan, 4-Bedroom Premium + Study Type 4PS2. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter",
+        "Separate WC (utility)"
+      ]
+    },
+    {
+      "code": "5P1",
+      "name": "5-Bedroom Premium",
+      "bedrooms": 5,
+      "bathrooms": 3,
+      "study": false,
+      "balcony": true,
+      "areaSqm": 122,
+      "areaSqft": 1313,
+      "homes": 22,
+      "stacks": [
+        "01",
+        "31",
+        "32"
+      ],
+      "status": "developer-confirmed",
+      "source": "Wynwood Grand Brochure Plans (2026_1127, 8 pages), page 8",
+      "plan": "floor-plans/5P1.webp",
+      "planCredit": "Developer's floor plan, 5-Bedroom Premium Type 5P1. Ground-floor (P) units have a private enclosed space; units marked * are mirror images. Not to scale.",
+      "features": [
+        "Household shelter",
+        "Separate WC (utility)",
+        "Junior master bedroom"
+      ]
+    }
+  ]
 }

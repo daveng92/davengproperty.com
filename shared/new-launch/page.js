@@ -63,6 +63,7 @@ function specs(t) {
   if (t.study) s.push('Study');
   if (t.balcony) s.push('Balcony');
   (t.features || []).forEach(f => s.push(f));
+  if (t.homes) s.push(`${t.homes} homes of this type`);
   return s;
 }
 function renderCard() {
@@ -73,7 +74,7 @@ function renderCard() {
   if (!has3d && state.view === '3d') state.view = 'plan';
   card.innerHTML = `
     <div class="fp-head">
-      <div><h3 class="fp-code">Type ${esc(t.code)}</h3><p class="fp-meta">${t.bedrooms != null ? esc(t.bedrooms) + '-bedroom' : ''}${t.areaSqft ? ' · ' + esc(Number(t.areaSqft).toLocaleString('en-SG')) + ' sq ft' : ''}</p></div>
+      <div><h3 class="fp-code">Type ${esc(t.code)}</h3>${t.name ? `<p class="fp-name">${esc(t.name)}</p>` : ''}<p class="fp-meta">${t.bedrooms != null ? esc(t.bedrooms) + '-bedroom' : ''}${t.areaSqft ? ' · ' + esc(Number(t.areaSqft).toLocaleString('en-SG')) + ' sq ft' : ''}</p></div>
       ${has3d ? `<div class="fp-tabs" role="tablist" aria-label="Plan view">
         <button class="fp-tab" role="tab" data-view="plan" aria-selected="${state.view === 'plan'}">Official plan</button>
         <button class="fp-tab" role="tab" data-view="3d" aria-selected="${state.view === '3d'}">3D model${t.modelStatus === 'draft' ? ' (draft)' : ''}</button></div>` : ''}
@@ -92,7 +93,7 @@ function renderBody() {
   disposeViewer();
   if (state.view === '3d' && t.model) { mount3d(t, body); return; }
   body.innerHTML = t.plan
-    ? `<div class="fp-plan"><img src="${esc(t.plan)}" alt="Official floor plan, Type ${esc(t.code)}" loading="lazy" data-zoom></div><p class="fp-credit">${esc(t.planCredit)}</p>`
+    ? `<div class="fp-plan"><img src="${esc(t.plan)}" alt="Official floor plan, Type ${esc(t.code)}" loading="lazy" data-zoom></div><p class="fp-credit">${esc(t.planCredit)} Tap the plan to enlarge.</p>${D.disclosures.plans ? `<p class="fp-credit">${esc(D.disclosures.plans)}</p>` : ''}`
     : `<div class="fp-plan"><div class="fp-plan-missing"><div><p>The official plan for Type ${esc(t.code)} is available on request.</p><a class="btn btn-wa btn-sm" data-wa data-intent-wa="floorplans" target="_blank" rel="noopener" href="${waHref('floorplans')}">Request the plan</a></div></div></div>`;
 }
 function selectUnit(code, fromUser) {
@@ -107,7 +108,7 @@ document.addEventListener('click', e => {
   const tab = e.target.closest('.fp-tab');
   if (tab) { state.view = tab.dataset.view; $$('.fp-tab').forEach(x => x.setAttribute('aria-selected', String(x === tab))); renderBody(); }
   const z = e.target.closest('[data-zoom]');
-  if (z) { const d = $('#fp-zoom'); $('img', d).src = z.src; $('img', d).alt = z.alt; d.showModal(); }
+  if (z && $('#fp-zoom')) { const d = $('#fp-zoom'); $('img', d).src = z.src; $('img', d).alt = z.alt; d.showModal(); }
   if (e.target.closest('#fp-zoom [data-close]') || e.target.id === 'fp-zoom') $('#fp-zoom').close();
 });
 $('#f-unit')?.addEventListener('change', e => { if (e.target.value) selectUnit(e.target.value, true); else { state.unit = null; refreshWa(); } });
@@ -224,7 +225,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 } else $$('.nl-reveal').forEach(el => el.classList.add('in'));
 
 /* ---------- start ---------- */
-const first = new URLSearchParams(location.search).get('unit') || (D.types[0] && D.types[0].code);
+const first = new URLSearchParams(location.search).get('unit') || ((D.types.find(t => t.model) || D.types[0] || {}).code);
 if (first && unitByCode(first)) selectUnit(first, false);
 refreshWa();
 window.__nl = { state, track, selectUnit };
