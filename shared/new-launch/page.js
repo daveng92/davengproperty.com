@@ -122,6 +122,7 @@ async function mount3d(t, body) {
     ${isDraft ? '<p class="fp-disc" style="border-color:#b3532e;margin:0 0 10px">DRAFT MODEL for review only: not yet checked against the official plan. Not for publication.</p>' : ''}
     <div class="fp-stage-wrap" id="fp-stage-wrap">
       <div class="fp-tools" role="toolbar" aria-label="3D controls">
+        <button class="fp-tool fp-tool-walk" type="button" data-act="walk" aria-pressed="false">Walk through</button>
         <button class="fp-tool" type="button" data-cam="iso" aria-pressed="true">Dollhouse</button>
         <button class="fp-tool" type="button" data-cam="top" aria-pressed="false">Top-down</button>
         <button class="fp-tool" type="button" data-act="reset">Reset</button>
@@ -129,9 +130,24 @@ async function mount3d(t, body) {
         <button class="fp-tool" type="button" data-act="walls" aria-pressed="false">Full-height walls</button>
         <button class="fp-tool" type="button" data-act="fs">Full screen</button>
       </div>
-      <div class="fp-stage fpv-stage" id="fp-stage"><div class="fp-loading">Loading the 3D model…</div></div>
+      <div class="fp-stage-box">
+        <div class="fp-stage fpv-stage" id="fp-stage"><div class="fp-loading">Loading the 3D model…</div></div>
+        <div class="fp-walk" id="fp-walk" hidden>
+          <div class="fp-walk-top">
+            <span class="fp-walk-room" id="fp-walk-room" aria-live="polite"></span>
+            <label class="fp-walk-go"><span class="sr-only">Go to room</span><select id="fp-walk-go"><option value="">Go to…</option></select></label>
+            <button class="fp-walk-exit" type="button" data-walk-exit>Exit</button>
+          </div>
+          <div class="fp-walk-pad" role="group" aria-label="Walk controls">
+            <button type="button" data-hold="fwd" class="up" aria-label="Walk forward">▲</button>
+            <button type="button" data-hold="left" class="lt" aria-label="Turn left">⟲</button>
+            <button type="button" data-hold="right" class="rt" aria-label="Turn right">⟳</button>
+            <button type="button" data-hold="back" class="dn" aria-label="Walk back">▼</button>
+          </div>
+        </div>
+      </div>
       <p class="fp-room" id="fp-room" aria-live="polite"></p>
-      <p class="fp-hint">Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to move. Tap a room to select it.</p>
+      <p class="fp-hint" id="fp-hint">Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to move. Tap a room to select it. Press <b>Walk through</b> to explore at eye level.</p>
     </div>
     <p class="fp-disc">${esc(D.disclosures.visualisation || '')}</p>
     <p class="fp-credit">Compare with the <button type="button" class="fp-tool" style="min-height:30px" data-view-plan>official plan</button>.</p>`;
@@ -147,6 +163,7 @@ async function mount3d(t, body) {
     stage.innerHTML = '';
     state.viewer = await mountViewer(stage, geo, {
       furnished: true,
+      onWalkRoom(room) { const el = $('#fp-walk-room'); if (el) el.textContent = room ? room.name : 'Doorway'; },
       onRoomSelect(room) {
         const el = $('#fp-room'); if (!el) return;
         if (!room) { el.textContent = ''; return; }
@@ -154,6 +171,8 @@ async function mount3d(t, body) {
       },
     });
     window.__nlViewer = state.viewer;
+    const go = $('#fp-walk-go');
+    if (go && state.viewer.walk) go.insertAdjacentHTML('beforeend', geo.rooms.filter(r => r.name && r.kind !== 'ledge' && r.label !== false).map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(''));
   } catch (err) {
     stage.innerHTML = `<div class="fp-plan-missing"><div><p>${err.message === 'webgl-unavailable'
       ? 'Your browser cannot show 3D models (WebGL is switched off or not supported).'
@@ -167,8 +186,12 @@ document.addEventListener('click', e => {
   const v = state.viewer;
   if (e.target.closest('[data-view-plan]')) { state.view = 'plan'; $$('.fp-tab').forEach(x => x.setAttribute('aria-selected', String(x.dataset.view === 'plan'))); renderBody(); return; }
   const b = e.target.closest('.fp-tool'); if (!b || !v) return;
-  if (b.dataset.cam) { v.setMode(b.dataset.cam); $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
-  if (b.dataset.act === 'reset') { v.reset(); $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cam === 'iso'))); }
+  if (b.dataset.act === 'walk') {
+    if (v.walk.on) v.setMode('iso'); else { v.setMode('walk'); track('walkthrough_started', { unit: state.unit }); }
+    syncWalk(); return;
+  }
+  if (b.dataset.cam) { v.setMode(b.dataset.cam); $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); syncWalk(); }
+  if (b.dataset.act === 'reset') { v.reset(); $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cam === 'iso'))); syncWalk(); }
   if (b.dataset.act === 'furn') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); v.setFurnished(on); }
   if (b.dataset.act === 'walls') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); v.setWalls(on ? 'full' : 'low'); }
   if (b.dataset.act === 'fs') {
@@ -178,6 +201,34 @@ document.addEventListener('click', e => {
     else if (w.webkitRequestFullscreen) w.webkitRequestFullscreen();
   }
 });
+
+/* ---------- walk-through controls ---------- */
+function syncWalk() {
+  const v = state.viewer, on = !!(v && v.walk && v.walk.on);
+  const hud = $('#fp-walk'); if (hud) hud.hidden = !on;
+  $$('[data-act="walk"]').forEach(x => { x.setAttribute('aria-pressed', String(on)); x.textContent = on ? 'Exit walk-through' : 'Walk through'; });
+  $$('[data-cam], [data-act="walls"]').forEach(x => { x.disabled = on; });
+  if (on) $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  else if (v && !$$('[data-cam]').some(x => x.getAttribute('aria-pressed') === 'true')) $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cam === 'iso')));
+  const h = $('#fp-hint');
+  if (h) h.innerHTML = on ? 'Drag to look around. Tap the floor to walk there, or hold the arrows (keyboard: arrow keys or W A S D). Use <b>Go to…</b> to jump to a room.'
+    : 'Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to move. Tap a room to select it. Press <b>Walk through</b> to explore at eye level.';
+  const go = $('#fp-walk-go'); if (go) go.value = '';
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-walk-exit]') && state.viewer) { state.viewer.setMode('iso'); syncWalk(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'fp-walk-go' && e.target.value && state.viewer) { state.viewer.walk.goTo(e.target.value); e.target.value = ''; }
+});
+const holdOff = () => { const v = state.viewer; if (v && v.walk) ['fwd', 'back', 'left', 'right'].forEach(d => v.walk.hold(d, false)); };
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-hold]'); const v = state.viewer; if (!b || !v || !v.walk) return;
+  e.preventDefault(); v.walk.hold(b.dataset.hold, true);
+});
+['pointerup', 'pointercancel', 'blur'].forEach(t => window.addEventListener(t, holdOff));
+document.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('[data-hold]')) holdOff(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.viewer && state.viewer.walk && state.viewer.walk.on) { state.viewer.setMode('iso'); syncWalk(); } });
 
 /* ---------- map loads only on request (privacy and speed) ---------- */
 document.addEventListener('click', e => {
@@ -332,6 +383,8 @@ if (D.site && $('#st-stage')) {
   });
   document.addEventListener('click', e => {
     const bb = e.target.closest('[data-st-block]');
+    const nv = e.target.closest('[data-st-nav]');
+    if (nv && site.v) { const a = nv.dataset.stNav; if (a === 'in') site.v.zoom(0.7); else if (a === 'out') site.v.zoom(1.4); else if (a === 'left') site.v.turn(-45); else if (a === 'right') site.v.turn(45); else if (a === 'top') site.v.topView(); else site.v.home(); return; }
     const pickStack = id => { site.v.select(id); site.v.focusStack(id); const s = site.data.stacks.find(q => q.stack === id); track('site_stack_selected', { stack: id, unit: s && s.type }); };
     if (bb && site.v) pickStack(site.data.blocks.find(b => b.block === bb.dataset.stBlock).stacks[0]);
     const pk = e.target.closest('[data-st-pick]'); if (pk && site.v) pickStack(pk.dataset.stPick);

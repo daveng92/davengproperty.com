@@ -16,7 +16,7 @@
  */
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { buildFurniture } from './furniture.js';
+import { buildFurniture, DEFAULT_SIZES } from './furniture.js';
 
 export const ROOM_COLOURS = {
   living: 0xe9dfcf, dining: 0xe9dfcf, kitchen: 0xdfe3e6, bedroom: 0xe6d6bf,
@@ -89,7 +89,8 @@ export async function mountViewer(container, geo, opts = {}) {
   controls.screenSpacePanning = true;
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d2c5, 1.35));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xd9d2c5, 1.35);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff4e5, 1.6);
   scene.add(sun, sun.target);
 
@@ -261,6 +262,7 @@ export async function mountViewer(container, geo, opts = {}) {
     if (ms <= 0) { camera.position.copy(pos); controls.target.copy(target); controls.update(); render(); return; }
     tw.active = true;
     const step = now => {
+      if (!tw.active) return;  // cancelled (e.g. walk-through started)
       const k = Math.min(1, (now - t) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       camera.position.lerpVectors(p0, pos, e);
       controls.target.lerpVectors(t0, target, e);
@@ -314,6 +316,7 @@ export async function mountViewer(container, geo, opts = {}) {
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(floors, false)[0];
+    if (walk.on) { if (hit) walkTo(hit.point.x + cx, hit.point.z + cz); return; }
     select(hit ? hit.object.userData.room.id : null, true);
   };
   renderer.domElement.addEventListener('pointerdown', onDown);
@@ -340,6 +343,151 @@ export async function mountViewer(container, geo, opts = {}) {
     setView(target.clone().add(dir.multiplyScalar(s * 2.6)), target);
     state.mode = 'room';
   }
+
+  /* ---------- walk-through (first person, eye level) ---------- */
+  // Plan coordinates throughout (x right, y down); world = (x - cx, height, y - cz).
+  const EYE = 1.6, BODY = 0.18;
+  const walk = { on: false, x: 0, y: 0, yaw: 0, pitch: -0.08, hold: {}, target: null, raf: 0, last: 0, saved: null, room: null };
+  const solidsPolys = (geo.solids || []).map(sd => [sd.polygon, ...(sd.holes || [])]);
+  const walkRooms = geo.rooms.filter(r => r.kind !== 'ledge');
+  const blockers = (geo.gaps || []).filter(g => g.kind === 'window' || g.kind === 'parapet');
+  const inPoly = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const inSolid = (x, y) => solidsPolys.some(([outer, ...holes]) => inPoly(x, y, outer) && !holes.some(h => inPoly(x, y, h)));
+  // furniture you would walk around (rugs, showers, balcony sets and the like are left walkable)
+  const SOLID_FURN = /^(bed|sofa|dining|wardrobe|kitchen|fridge|washer|vanity|wc|shoe|desk|tv|study|basin|bath)/;
+  const furnRects = (geo.furniture || []).filter(f => SOLID_FURN.test(f.type)).map(f => {
+    const sz = DEFAULT_SIZES[f.type] || [0.6, 0.6]; let w = f.w ?? sz[0], d = f.d ?? sz[1];
+    if (((f.rot || 0) / 90) % 2 === 1) [w, d] = [d, w];
+    return [f.x - w / 2, f.y - d / 2, f.x + w / 2, f.y + d / 2];
+  });
+  const inFurn = (x, y) => furnRects.some(([x0, y0, x1, y1]) => x > x0 - 0.08 && x < x1 + 0.08 && y > y0 - 0.08 && y < y1 + 0.08);
+  const segDist = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
+  const polyDist = (x, y, poly) => { if (inPoly(x, y, poly)) return 0; let d = Infinity; for (let i = 0; i < poly.length; i++) d = Math.min(d, segDist(x, y, poly[i], poly[(i + 1) % poly.length])); return d; };
+  const roomAt = (x, y) => walkRooms.find(r => inPoly(x, y, r.polygon))
+    || walkRooms.map(r => [r, polyDist(x, y, r.polygon)]).filter(([, d]) => d < 0.25).sort((a, b) => a[1] - b[1]).map(([r]) => r)[0] || null;  // in a doorway or window recess: nearest room
+  const cross = (p, q, a, b) => { const o = (u, v, w) => Math.sign((v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0])); return o(p, q, a) !== o(p, q, b) && o(a, b, p) !== o(a, b, q); };
+  function canStand(x, y) {
+    if (!walkRooms.some(r => polyDist(x, y, r.polygon) < 0.22)) return false;          // stay inside the unit
+    for (const [ox, oy] of [[0, 0], [BODY, 0], [-BODY, 0], [0, BODY], [0, -BODY]]) if (inSolid(x + ox, y + oy)) return false;
+    return !(state.furnished && inFurn(x, y));
+  }
+  function tryMove(nx, ny) {
+    // small steps so a wall is never skipped; windows and balcony railings cannot be crossed
+    const dx = nx - walk.x, dy = ny - walk.y, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.04));
+    for (let i = 1; i <= n; i++) {
+      const px = walk.x + dx / n, py = walk.y + dy / n;
+      const hitGap = blockers.some(g => cross([walk.x, walk.y], [px, py], g.a, g.b));
+      if (hitGap) return false;
+      if (canStand(px, py)) { walk.x = px; walk.y = py; continue; }
+      if (canStand(px, walk.y) && !blockers.some(g => cross([walk.x, walk.y], [px, walk.y], g.a, g.b))) { walk.x = px; continue; }  // slide along walls
+      if (canStand(walk.x, py) && !blockers.some(g => cross([walk.x, walk.y], [walk.x, py], g.a, g.b))) { walk.y = py; continue; }
+      return false;
+    }
+    return true;
+  }
+  function placeWalkCamera() {
+    camera.position.set(walk.x - cx, EYE, walk.y - cz);
+    const c = Math.cos(walk.pitch);
+    camera.lookAt(walk.x - cx + Math.sin(walk.yaw) * c, EYE + Math.sin(walk.pitch), walk.y - cz + Math.cos(walk.yaw) * c);
+    const r = roomAt(walk.x, walk.y);
+    if (r !== walk.room) { walk.room = r; if (opts.onWalkRoom) opts.onWalkRoom(r); }
+    render();
+  }
+  function walkTick(now) {
+    if (!walk.on || disposed) return;
+    const dt = Math.min(0.05, (now - (walk.last || now)) / 1000); walk.last = now;
+    const h = walk.hold, spd = 1.5 * dt, rot = 1.7 * dt;
+    let moved = false;
+    if (h.left) { walk.yaw += rot; moved = true; }
+    if (h.right) { walk.yaw -= rot; moved = true; }
+    const f = (h.fwd ? 1 : 0) - (h.back ? 1 : 0);
+    if (f) { walk.target = null; tryMove(walk.x + Math.sin(walk.yaw) * spd * f, walk.y + Math.cos(walk.yaw) * spd * f); moved = true; }
+    if (walk.target) {
+      const [tx, ty] = walk.target, dx = tx - walk.x, dy = ty - walk.y, d = Math.hypot(dx, dy);
+      const want = Math.atan2(dx, dy); let dd = want - walk.yaw; dd = Math.atan2(Math.sin(dd), Math.cos(dd));
+      walk.yaw += Math.sign(dd) * Math.min(Math.abs(dd), rot * 2.2);
+      if (d < 0.08 || !tryMove(walk.x + dx / d * Math.min(d, spd * 1.2), walk.y + dy / d * Math.min(d, spd * 1.2))) walk.target = null;
+      moved = true;
+    }
+    if (moved) placeWalkCamera();
+    walk.raf = requestAnimationFrame(walkTick);
+  }
+  function walkTo(x, y) { walk.target = [x, y]; }
+  function openView(x, y, prefer, room) {
+    // the direction with the longest clear view (walls and windows stop it), lightly favouring `prefer`
+    let best = prefer ?? 0, bestScore = -1;
+    for (let k = 0; k < 24; k++) {
+      const a = k / 24 * Math.PI * 2; let d = 0.3;
+      while (d < 9) { const px = x + Math.sin(a) * d, py = y + Math.cos(a) * d; if (inSolid(px, py) || !walkRooms.some(r => polyDist(px, py, r.polygon) < 0.3) || (room && polyDist(px, py, room.polygon) > 0.25)) break; d += 0.15; }
+      const score = d + (prefer != null ? Math.cos(a - prefer) * 0.8 : 0);
+      if (score > bestScore) { bestScore = score; best = a; }
+    }
+    return best;
+  }
+  function standIn(room) {
+    // a free spot near the room's label point, facing across the room
+    const [lx, ly] = room.labelAt || room._centroid;
+    for (let r = 0; r < 1.6; r += 0.1) for (let a = 0; a < 6.28; a += 0.5) {
+      const x = lx + Math.cos(a) * r, y = ly + Math.sin(a) * r;
+      if (inPoly(x, y, room.polygon) && canStand(x, y)) return [x, y];
+    }
+    return null;
+  }
+  function startWalk() {
+    if (walk.on) return;
+    let x, y, yaw = 0;
+    const main = (geo.gaps || []).find(g => g.main);
+    if (main && main.into) {
+      const mx = (main.a[0] + main.b[0]) / 2, my = (main.a[1] + main.b[1]) / 2;
+      yaw = Math.atan2(main.into[0] - mx, main.into[1] - my);
+      for (let d = 1.1; d < 2.6; d += 0.1) { const px = mx + Math.sin(yaw) * d, py = my + Math.cos(yaw) * d; if (canStand(px, py)) { x = px; y = py; break; } }
+      if (x != null) yaw = openView(x, y, yaw);
+    }
+    if (x == null) { const lv = geo.rooms.find(r => r.kind === 'living') || geo.rooms[0]; [x, y] = standIn(lv) || lv._centroid; }
+    walk.saved = { walls: state.walls, fov: camera.fov, near: camera.near, hemi: hemi.intensity, sun: sun.intensity, shadow: sun.castShadow, wall: wallMat.color.getHex() };
+    hemi.intensity = 2.1; sun.intensity = 0.7; sun.castShadow = false; wallMat.color.setHex(0xf3f0ea);
+    Object.assign(walk, { on: true, x, y, yaw, pitch: -0.08, hold: {}, target: null, last: 0, room: undefined });
+    state.mode = 'walk'; tw.active = false; controls.enabled = false;
+    state.walls = 'full'; buildWalls(); buildFurn(); ceiling.visible = true; plate.visible = false;
+    camera.fov = 72; camera.near = 0.05; camera.updateProjectionMatrix();
+    labelLayer.style.display = 'none'; select(null, false);
+    placeWalkCamera(); walk.raf = requestAnimationFrame(walkTick);
+  }
+  function stopWalk() {
+    if (!walk.on) return;
+    walk.on = false; cancelAnimationFrame(walk.raf);
+    camera.fov = walk.saved.fov; camera.near = walk.saved.near; camera.updateProjectionMatrix();
+    hemi.intensity = walk.saved.hemi; sun.intensity = walk.saved.sun; sun.castShadow = walk.saved.shadow; wallMat.color.setHex(walk.saved.wall);
+    state.walls = walk.saved.walls; buildWalls(); buildFurn(); ceiling.visible = false; plate.visible = true;
+    labelLayer.style.display = ''; controls.enabled = true; state.mode = 'iso';
+    setView(isoPose(), origin);
+  }
+  // ceiling, shown only while walking (casts no shadow so rooms stay lit)
+  const ceiling = new THREE.Group(); ceiling.visible = false; root.add(ceiling);
+  const ceilMat = new THREE.MeshBasicMaterial({ color: 0xe9e6e0, side: THREE.DoubleSide });
+  for (const room of geo.rooms) {
+    if (room.kind === 'balcony' || room.kind === 'ledge') continue;
+    const g = new THREE.ShapeGeometry(new THREE.Shape(room.polygon.map(([x, y]) => new THREE.Vector2(x, -y))));
+    g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, ceilMat); m.position.y = H; ceiling.add(m);
+  }
+  // look around by dragging (mouse or one finger); keyboard arrows / WASD to move
+  let look = null;
+  const onLookDown = e => { if (walk.on) look = { x: e.clientX, y: e.clientY, yaw: walk.yaw, pitch: walk.pitch }; };
+  const onLookMove = e => {
+    if (!walk.on || !look) return;
+    const k = 2.6 / (container.clientWidth || 600);
+    walk.yaw = look.yaw + (e.clientX - look.x) * k; walk.pitch = Math.max(-0.7, Math.min(0.6, look.pitch + (e.clientY - look.y) * k));
+    walk.target = null; placeWalkCamera();
+  };
+  const onLookUp = () => { look = null; };
+  renderer.domElement.addEventListener('pointerdown', onLookDown);
+  window.addEventListener('pointermove', onLookMove);
+  window.addEventListener('pointerup', onLookUp);
+  const KEYS = { ArrowUp: 'fwd', KeyW: 'fwd', ArrowDown: 'back', KeyS: 'back', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+  const inStage = () => container.matches(':hover') || container.contains(document.activeElement) || !!document.fullscreenElement;
+  const onKey = e => { if (!walk.on || !KEYS[e.code] || !inStage()) return; e.preventDefault(); walk.hold[KEYS[e.code]] = e.type === 'keydown'; };
+  window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKey);
 
   /* ---------- render loop (on demand) ---------- */
   function aspect() { const w = container.clientWidth || 1, h = container.clientHeight || 1; return w / h; }
@@ -369,7 +517,7 @@ export async function mountViewer(container, geo, opts = {}) {
   }
   controls.addEventListener('change', render);
   let damp = 0;
-  const loop = () => { if (disposed) return; controls.update(); damp = requestAnimationFrame(loop); };
+  const loop = () => { if (disposed) return; if (!walk.on) controls.update(); damp = requestAnimationFrame(loop); };
   let disposed = false;
   loop();
   const ro = new ResizeObserver(resize);
@@ -381,11 +529,45 @@ export async function mountViewer(container, geo, opts = {}) {
   const api = {
     THREE, scene, camera, controls, renderer,
     setMode(mode) {
+      if (mode === 'walk') { startWalk(); return; }
+      if (walk.on) stopWalk();
       state.mode = mode;
       if (mode === 'top') { setView(topPose(), origin); }
       else { setView(isoPose(), origin); }
     },
-    reset() { select(null, false); state.mode = 'iso'; setView(isoPose(), origin); },
+    reset() { if (walk.on) { stopWalk(); return; } select(null, false); state.mode = 'iso'; setView(isoPose(), origin); },
+    /* walk-through: start/stop, hold a direction ('fwd'|'back'|'left'|'right'), jump to a room, where am I */
+    walk: {
+      start: startWalk, stop: stopWalk,
+      get on() { return walk.on; },
+      hold(dir, on) { if (walk.on) walk.hold[dir] = !!on; },
+      step(m) { if (walk.on) { tryMove(walk.x + Math.sin(walk.yaw) * m, walk.y + Math.cos(walk.yaw) * m); placeWalkCamera(); } },
+      turn(deg) { if (walk.on) { walk.yaw += THREE.MathUtils.degToRad(deg); placeWalkCamera(); } },
+      goTo(id) {
+        const room = geo.rooms.find(r => r.id === id); if (!walk.on || !room) return false;
+        const p = standIn(room); if (!p) return false;
+        walk.x = p[0]; walk.y = p[1]; walk.target = null;
+        const [ux, uy] = [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2];  // longest view, leaning towards the middle of the home
+        walk.yaw = openView(p[0], p[1], Math.atan2(ux - p[0], uy - p[1]), room);
+        placeWalkCamera(); return true;
+      },
+      rooms() { return walkRooms.filter(r => r.name && standIn(r)).map(r => ({ id: r.id, name: r.name })); },
+      /* test aid: which rooms can be reached on foot from where you stand (grid search, 0.1 m) */
+      reachable() {
+        const sx = walk.x, sy = walk.y, seen = new Set(), key = (i, j) => i + ',' + j, q = [[0, 0]], hit = new Set();
+        seen.add(key(0, 0));
+        while (q.length && seen.size < 60000) {
+          const [i, j] = q.shift(), x = sx + i * 0.1, y = sy + j * 0.1, r = roomAt(x, y); if (r) hit.add(r.id);
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const k = key(i + di, j + dj); if (seen.has(k)) continue; seen.add(k);
+            const nx = x + di * 0.1, ny = y + dj * 0.1;
+            if (canStand(nx, ny) && !blockers.some(g => cross([x, y], [nx, ny], g.a, g.b))) q.push([i + di, j + dj]);
+          }
+        }
+        return [...hit];
+      },
+      where() { return { x: walk.x, y: walk.y, yaw: walk.yaw, room: walk.room ? walk.room.id : null }; },
+    },
     focusRoom,
     select: id => select(id, false),
     setFurnished(on) { state.furnished = !!on; buildFurn(); render(); },
@@ -404,6 +586,10 @@ export async function mountViewer(container, geo, opts = {}) {
       disposed = true; cancelAnimationFrame(damp); ro.disconnect(); controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
+      walk.on = false; cancelAnimationFrame(walk.raf);
+      renderer.domElement.removeEventListener('pointerdown', onLookDown);
+      window.removeEventListener('pointermove', onLookMove); window.removeEventListener('pointerup', onLookUp);
+      window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey);
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); });
       renderer.dispose(); renderer.forceContextLoss?.();
       renderer.domElement.remove(); labelLayer.remove();
