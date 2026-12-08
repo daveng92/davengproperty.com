@@ -19,7 +19,10 @@ Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026 (
 - Camera framing fits each model's actual footprint, so large layouts (5P1) are not shown small.
 - Walk-through of every unit: eye-level view from the front door, drag to look around, tap the floor to walk there or hold the arrows (keys: arrows / WASD), "Go to…" any room, Escape or Exit to leave. Walls, windows, balcony railings and large furniture cannot be walked through; every main room is reachable on foot.
 - Site model fixed to a stable rectangle with zoom/turn/top-view buttons (it grew endlessly on high-resolution phones).
-- Tests: 155/155 passing.
+- Furniture rebuilt as detailed, realistic pieces (legs, cushions, pillows and duvets, cabinet doors and handles, sink, hob and hood, WC, basins, glass showers, washer, chairs, wood and fabric textures) for all eight unit types; still drawn in code, no downloads.
+- Site model: compass ring with sunrise/sunset sides, the sun's daily path and position, sun on every storey (per-floor strips and a "sun on each floor now" colour mode), strong unit-type colours; intro video re-rendered.
+- Fixed: the "To be confirmed" facts legend had been overwritten by the site legend.
+- Tests: 161/161 passing.
 
 ## Pending
 - Dave's approval of the eight models and of the site model / sun study; permission to use developer plans in adverts; developer name/tenure/dates from the e-brochure.

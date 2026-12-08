@@ -280,7 +280,8 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const clock = m => { const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0'); return `${(h + 11) % 12 + 1}:${mm} ${h < 12 ? 'am' : 'pm'}`; };
-const site = { v: null, data: null, sun: null, floor: 'mid', timer: 0 };
+const site = { v: null, data: null, sun: null, floor: '4', timer: 0 };
+const COMPASS_WORD = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
 function facing(faces) {
   const by = {}; let tot = 0;
   for (const [az, len] of faces) { const k = COMPASS[Math.round(az / 45) % 8]; by[k] = (by[k] || 0) + len; tot += len; }
@@ -308,24 +309,41 @@ function drawHeat(canvas, rows) {
   const mo = site.v ? site.v.state.month : 0, mi = site.v ? site.v.state.minutes : 900;
   g.strokeStyle = '#0a101b'; g.lineWidth = 1.5; g.strokeRect(L + ((mi - 420) / 15) * cw - 1, T + mo * ch - 1, cw + 1, ch + 1);
 }
+function timeline(row, minutes) {  // one day as a strip: blue = morning sun, orange = afternoon sun, grey = shade
+  const cells = [...row].map((d, i) => { const v = +d / 9, am = 7 * 60 + 15 * i < 13 * 60;
+    return `<i style="background:${v === 0 ? '#e6e9ee' : am ? `rgba(47,127,208,${0.3 + 0.7 * v})` : `rgba(232,140,16,${0.3 + 0.7 * v})`}"></i>`; }).join('');
+  const at = minutes == null ? '' : `<b style="left:${Math.max(0, Math.min(100, (minutes - 420) / 720 * 100))}%"></b>`;
+  return `<div class="st-tl">${cells}${at}</div>`;
+}
 function stackPanel(s) {
   const panel = $('#st-panel'), D2 = site.data, S = site.sun.stacks[s.stack];
   const t = D.types.find(x => x.code === s.type) || {};
+  const N = D.site.storeys, mo = site.v ? site.v.state.month : 0, mi = site.v ? site.v.state.minutes : 900;
   const rows = S.floors[site.floor], h = sunHours(rows), face = facing(S.faces);
   const blk = D2.blocks.find(b => b.block === s.block);
-  const fl = { '1': 'storey 1', mid: `storey ${Math.ceil(D.site.storeys / 2)}`, top: `storey ${D.site.storeys}` }[site.floor];
+  const fl = `storey ${site.floor}`;
+  const dir = face.map(k => k.includes('E') ? `<span class="e">${k} · morning sun</span>` : k.includes('W') ? `<span class="w">${k} · afternoon sun</span>`
+    : `<span class="o">${k} · ${k === 'N' ? 'some sun mid-year' : 'some sun at year end'}</span>`).join('');
+  const levels = [];
+  for (let f = N; f >= 1; f--) {
+    const r = S.floors[String(f)], hh = sunHours([r[mo]]);
+    levels.push(`<tr class="${String(f) === site.floor ? 'on' : ''}" data-st-floor="${f}"><th>${f === N ? 'Top' : f === 1 ? 'Lowest' : ''} ${f}</th><td class="bar">${timeline(r[mo], mi)}</td><td>${hh.am.toFixed(1)}h</td><td>${hh.pm.toFixed(1)}h</td></tr>`);
+  }
   panel.innerHTML = `
     <h3>Stack ${esc(s.stack)} · Blk ${esc(s.block)}</h3>
-    <p class="st-sub">Units #01-${esc(s.stack)} to #0${D.site.storeys}-${esc(s.stack)}${s.type === '5P1' && s.stack === '01' ? ' (5P1 from #03)' : ''}</p>
+    <p class="st-sub">Units #01-${esc(s.stack)} to #0${N}-${esc(s.stack)}${s.type === '5P1' && s.stack === '01' ? ' (5P1 from #03)' : ''}</p>
     <dl class="st-kv"><dt>Unit type</dt><dd>${esc(s.type)}${t.name ? ' · ' + esc(t.name) : ''}${t.areaSqft ? ' · ' + esc(Number(t.areaSqft).toLocaleString('en-SG')) + ' sq ft' : ''}</dd>
-      <dt>Outer walls face</dt><dd>${esc(face.join(', '))}</dd></dl>
-    <div class="st-floors" role="group" aria-label="Storey">${[['1', 'Low'], ['mid', 'Middle'], ['top', 'High']].map(([k, l]) => `<button type="button" data-st-floor="${k}" aria-pressed="${site.floor === k}">${l}</button>`).join('')}</div>
-    <canvas class="st-heat" id="st-heat" role="img" aria-label="Direct sun on the outer walls of stack ${esc(s.stack)} by month and time of day"></canvas>
-    <div class="st-key"><span><i style="background:#3d8fd6"></i>morning sun</span><span><i style="background:#e69614"></i>afternoon sun</span><span>darker = more of the outer walls in sun</span></div>
+      <dt>Outer walls face</dt><dd><div class="st-dir">${dir}</div></dd></dl>
+    <p class="fp-gh" style="margin-top:14px">Sun on each floor, 21 ${MONTHS[mo]}</p>
+    <div class="st-axis" style="margin-left:52px;margin-right:78px"><span>7am</span><span>10am</span><span>1pm</span><span>4pm</span><span>7pm</span></div>
+    <table class="st-bylevel" aria-label="Direct sun on the outer walls of stack ${esc(s.stack)} on each storey through the day"><thead class="sr-only"><tr><th>Storey</th><th>Day</th><th>Morning</th><th>Afternoon</th></tr></thead><tbody>${levels.join('')}</tbody></table>
+    <div class="st-key"><span><i style="background:#2f7fd0"></i>morning sun (east)</span><span><i style="background:#e88c10"></i>afternoon sun (west)</span><span><i style="background:#e6e9ee"></i>shade</span><span>black line = time chosen</span></div>
+    <p class="fp-gh" style="margin-top:16px">Storey ${esc(site.floor)} through the year <span class="st-sub" style="font-weight:400">(tap a floor above to change)</span></p>
+    <canvas class="st-heat" id="st-heat" role="img" aria-label="Direct sun on the outer walls of stack ${esc(s.stack)}, storey ${esc(site.floor)}, by month and time of day"></canvas>
     <p class="st-sum">At ${fl}, on an average day the sun reaches this stack's outer walls for about <b>${h.am.toFixed(1)} h in the morning</b> and <b>${h.pm.toFixed(1)} h in the afternoon</b> (after 1 pm).</p>
     <div class="nl-cta" style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#floor-plans" data-st-unit="${esc(s.type)}">See the ${esc(s.type)} layout in 3D</a>
       <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-track="whatsapp_click" data-where="site" href="https://wa.me/${D.agent.whatsapp}?text=${encodeURIComponent(`Hi ${D.agent.name.split(' ')[0]}, I am interested in ${D.name}, stack ${s.stack} (Blk ${s.block}, type ${s.type}). Could you share availability and prices?`)}">Ask about stack ${esc(s.stack)}</a></div>
-    <p class="fp-gh" style="margin-top:16px">Blk ${esc(s.block)} at a glance (${fl})</p>
+    <p class="fp-gh" style="margin-top:16px">Blk ${esc(s.block)} at a glance (${fl}, whole year)</p>
     <table class="st-table"><thead><tr><th>Stack</th><th>Type</th><th>Faces</th><th class="n">AM h</th><th class="n">PM h</th></tr></thead><tbody>
     ${blk.stacks.map(id => { const x = D2.stacks.find(q => q.stack === id), y = site.sun.stacks[id], hh = sunHours(y.floors[site.floor]);
       return `<tr class="${id === s.stack ? 'on' : ''}" data-st-pick="${id}" style="cursor:pointer"><td>${id}</td><td>${esc(x.type)}</td><td>${esc(facing(y.faces).slice(0, 2).join(', '))}</td><td class="n">${hh.am.toFixed(1)}</td><td class="n">${hh.pm.toFixed(1)}</td></tr>`; }).join('')}
@@ -341,8 +359,16 @@ function setTimeUI() {
   const m = +$('#st-month').value, t = +$('#st-time').value;
   const sp = site.v.setSun(m, t);
   $('#st-time-l').textContent = clock(t);
-  $('#st-sunpos').textContent = sp.alt > 0 ? `Sun ${Math.round(sp.alt)}° up, from the ${COMPASS[Math.round(sp.az / 45) % 8]} (21 ${MONTHS[m]})` : 'Sun below the horizon';
-  if (site.v.state.selected && $('#st-heat')) drawHeat($('#st-heat'), site.sun.stacks[site.v.state.selected].floors[site.floor]);
+  const cw = COMPASS_WORD[COMPASS[Math.round(sp.az / 45) % 8]];
+  $('#st-sunpos').innerHTML = sp.alt > 0 ? `<b class="${t < 780 ? 'am' : 'pm'}">${t < 780 ? 'Morning' : 'Afternoon'} sun from the ${cw}</b>, ${Math.round(sp.alt)}° above the horizon (21 ${MONTHS[m]}). East-facing walls get the morning sun, west-facing walls the afternoon sun.` : 'Sun below the horizon';
+  const sel = site.v.state.selected;
+  if (sel && $('#st-panel .st-bylevel')) {
+    const S = site.sun.stacks[sel];
+    $$('#st-panel .st-bylevel tr[data-st-floor]').forEach(tr => { const f = tr.dataset.stFloor, hh = sunHours([S.floors[f][m]]);
+      tr.querySelector('td.bar').innerHTML = timeline(S.floors[f][m], t); const tds = tr.querySelectorAll('td'); tds[1].textContent = hh.am.toFixed(1) + 'h'; tds[2].textContent = hh.pm.toFixed(1) + 'h'; });
+    const gh = $('#st-panel .fp-gh'); if (gh) gh.textContent = `Sun on each floor, 21 ${MONTHS[m]}`;
+    drawHeat($('#st-heat'), S.floors[site.floor]);
+  }
 }
 async function mountSiteModel() {
   if (site.v || !D.site) return;
@@ -383,6 +409,10 @@ if (D.site && $('#st-stage')) {
   });
   document.addEventListener('click', e => {
     const bb = e.target.closest('[data-st-block]');
+    const cb = e.target.closest('[data-st-colour]');
+    if (cb && site.v) { const mode = cb.dataset.stColour; site.v.setColourMode(mode, site.sun);
+      $$('[data-st-colour]').forEach(x => x.setAttribute('aria-pressed', String(x === cb)));
+      $('#st-legend-type').hidden = mode === 'sun'; $('#st-legend-sun').hidden = mode !== 'sun'; track('site_colour_mode', { mode }); return; }
     const nv = e.target.closest('[data-st-nav]');
     if (nv && site.v) { const a = nv.dataset.stNav; if (a === 'in') site.v.zoom(0.7); else if (a === 'out') site.v.zoom(1.4); else if (a === 'left') site.v.turn(-45); else if (a === 'right') site.v.turn(45); else if (a === 'top') site.v.topView(); else site.v.home(); return; }
     const pickStack = id => { site.v.select(id); site.v.focusStack(id); const s = site.data.stacks.find(q => q.stack === id); track('site_stack_selected', { stack: id, unit: s && s.type }); };

@@ -161,9 +161,11 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
     if os.path.exists(site_json):
         sj = json.load(open(site_json))
         site_data = {"base": f"{url_base}/site/", "storeys": sj["storeys"]}
-        legend = "".join(f'<span><i style="background:{c}"></i>{E(n)}</span>' for n, c in (
-            ("3-Bedroom Deluxe", "#fde4ca"), ("3-Bedroom Premium + Study", "#f8c6b6"), ("4-Bedroom Premium", "#cde8e4"),
-            ("4-Bedroom Premium + Study", "#b9c4cf"), ("5-Bedroom Premium", "#fdeac1")))
+        st_legend = ('<div class="st-legend" id="st-legend-type">' + "".join(f'<span><i style="background:{c}"></i>{E(n)}</span>' for n, c in (
+            ("3-Bedroom Deluxe", "#eeb54f"), ("3-Bedroom Premium + Study", "#dc7552"), ("4-Bedroom Premium", "#3f9f9a"),
+            ("4-Bedroom Premium + Study", "#4d74b3"), ("5-Bedroom Premium", "#8a64b4"))) + '</div>'
+                  '<div class="st-legend st-legend-sun" id="st-legend-sun" hidden><span><i style="background:#ffc93c"></i>storey in direct sun now</span>'
+                  '<span><i style="background:#aa9a5a"></i>partly in sun</span><span><i style="background:#5d6676"></i>in shade</span></div>')
         site_3d = (f'<section class="nl-sec" id="site-3d" aria-labelledby="st-h"><div class="wrap">'
                    f'<p class="nl-kicker">Blocks, stacks &amp; sun</p><h2 class="nl-h2" id="st-h">See every stack, and where the sun falls</h2>'
                    f'<p class="nl-intro">All {len(sj["blocks"])} blocks and {len(sj["stacks"])} stacks in 3D. Pick a month and time to see the sun and shadows, or tap a stack for its sun pattern through the year.</p>'
@@ -176,12 +178,16 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
                    '<button class="fp-tool" type="button" data-st-nav="top">Top view</button>'
                    '<button class="fp-tool" type="button" data-st-nav="home">Reset</button>'
                    '<span class="st-hint">Drag to turn · scroll or pinch to zoom · right-drag or two fingers to move</span></div>'
+                   '<div class="st-mode" role="group" aria-label="Colour the blocks by"><span>Colour by</span>'
+                   '<button class="fp-tool" type="button" data-st-colour="type" aria-pressed="true">Unit type</button>'
+                   '<button class="fp-tool" type="button" data-st-colour="sun" aria-pressed="false">Sun on each floor now</button></div>'
                    '<div class="st-bar"><label class="sr-only" for="st-month">Month</label><select id="st-month"></select>'
                    '<button class="fp-tool" type="button" id="st-play" aria-pressed="false">Play the day</button>'
                    '<label class="sr-only" for="st-time">Time of day</label><input type="range" id="st-time" min="420" max="1140" step="15" value="900">'
-                   '<span class="st-time" id="st-time-l">3:00 pm</span><span class="st-sunpos" id="st-sunpos"></span></div></div>'
+                   '<span class="st-time" id="st-time-l">3:00 pm</span><span class="st-sunpos" id="st-sunpos"></span></div>'
+                   f'<div class="st-legends">{st_legend}</div></div>'
                    '<div class="st-panel" id="st-panel" aria-live="polite"><h3>Tap a stack</h3><p class="st-sub">Or choose a block:</p><div class="st-blocks" id="st-blocks"></div>'
-                   f'<div class="st-legend">{legend}</div></div></div>'
+                   '<p class="st-sub" style="margin-top:14px">Tip: switch <b>Colour by</b> to <b>Sun on each floor now</b> and press <b>Play the day</b> to watch which floors catch the morning (east) and afternoon (west) sun.</p></div></div>'
                    f'<p class="fp-disc">Indicative model. Unit outlines traced from the developer\'s illustrative site plan ({E(sj["source"])}), which states that unit boundaries shown are not a representation of the actual units. '
                    f'Heights assume {sj["storeys"]} storeys of about {sj["storeyHeight"]} m. Sun positions are calculated for Woodlands Drive 17 on the 21st of each month; trees, balconies, ledges and buildings outside the site are not modelled. '
                    'Actual sunlight in each unit depends on its windows, balcony and surroundings. Refer to official developer documents.</p></div></section>')

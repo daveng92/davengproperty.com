@@ -23,7 +23,7 @@
 - [ ] `_toConfirm` cleared in `shared/agent.json`
 
 ## Technical
-- [x] Automated tests pass (155/155 on 8 Dec)
+- [x] Automated tests pass (161/161 on 8 Dec)
 - [x] Existing homepage and enquiry form untouched (test + git diff)
 - [ ] `publish: true` in project.json, release build, re-run tests
 - [ ] Merge to `main` (Dave's approval) → Cloudflare Pages deploys automatically

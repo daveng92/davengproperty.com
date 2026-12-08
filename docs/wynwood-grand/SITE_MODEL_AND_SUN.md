@@ -12,6 +12,12 @@ Added 8 Dec 2026 at Dave's request ("a 3D view of each unit stack and block and 
 
 On phones with high-resolution screens the model's box kept growing (each resize made the canvas taller), so it looked long and blank. The box is now a fixed rectangle (16:10 on larger screens, 4:3 on phones) and the canvas is pinned inside it. On-screen buttons added: zoom in/out, turn left/right, top view, reset (drag, pinch and scroll still work). On narrow screens stack numbers appear once you zoom in.
 
+## Clearer sun and colours (8 Dec, evening)
+
+- **Where the sun is:** a compass ring hugs the site with N, **E · sunrise** (blue) and **W · sunset** (orange). The day's path of the sun is drawn on the ring (blue dots before 1 pm, orange after), and the sun itself is a glowing marker on the ring with a beam towards the site and a label ("Morning sun · 27° up"). The text under the model says it in words, e.g. "Afternoon sun from the north-west".
+- **Sun on each floor:** `tools/sun_study.py` now works out every storey (1 to 8), not just low/middle/high. A stack's panel shows one strip per storey for the chosen month (blue = morning sun, orange = afternoon, grey = shade, black line = time chosen) with morning and afternoon hours, and the year chart for any storey you tap. **Colour by → Sun on each floor now** paints every storey of every block yellow (in sun) or grey (in shade) at the chosen time; "Play the day" animates it.
+- **Unit-type colours:** blocks are coloured clearly by unit type (amber 3D, terracotta 3PS, teal 4P, blue 4PS, purple 5P), with a legend under the model. The pale colours before came from the site plan's own pastel key; the type of each stack is from the brochure schedule. The intro video was re-rendered with the new colours.
+
 ## How it is made
 
 | Step | Tool | Source |

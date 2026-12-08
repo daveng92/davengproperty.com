@@ -237,11 +237,31 @@ dialog.fp-zoom button{position:sticky;top:8px;float:right;margin:8px;min-height:
 .st-nav .fp-tool{min-width:44px;min-height:40px}
 .st-hint{font-size:12.5px;color:var(--muted);margin-left:4px}
 @media (max-width:639px){.st-hint{width:100%;margin:2px 0 0}}
+.st-mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px 0;font-size:13px;color:var(--muted)}
+.st-mode .fp-tool{min-height:38px}
+.st-legends{padding:0 14px 12px}
+.st-legends .st-legend{margin-top:0}
+.st-legend[hidden]{display:none}
+.st-bylevel{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.st-bylevel th,.st-bylevel td{padding:3px 4px;text-align:left;white-space:nowrap}
+.st-bylevel td.bar{width:100%;padding:3px 0}
+.st-bylevel tr.on td,.st-bylevel tr.on th{background:#fbf3dd}
+.st-bylevel tr{cursor:pointer}
+.st-tl{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#eef0f3;position:relative}
+.st-tl i{flex:1}
+.st-tl b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#0a101b}
+.st-axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);padding-left:0}
+.st-dir{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0;font-size:12.5px}
+.st-dir span{padding:3px 9px;border-radius:999px;font-weight:600}
+.st-dir .e{background:#e3efff;color:#1f5fa8}.st-dir .w{background:#fdeed6;color:#9a5a00}.st-dir .o{background:#eef0f3;color:#4a5568}
 .st-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;font-size:14px}
 .st-bar select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:#fff}
 .st-bar input[type=range]{flex:1 1 180px;accent-color:var(--gold-500);min-height:40px}
 .st-time{min-width:7.5em;font-variant-numeric:tabular-nums;font-weight:600}
-.st-sunpos{width:100%;font-size:12.5px;color:var(--muted)}
+.st-sunpos{width:100%;font-size:13px;color:var(--ink-2)}
+.st-sunpos b{padding:2px 8px;border-radius:999px}
+.st-sunpos b.am{background:#e3efff;color:#1f5fa8}
+.st-sunpos b.pm{background:#fdeed6;color:#9a5a00}
 .st-panel{border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--shadow);padding:18px}
 .st-panel h3{margin:0;font:700 1.35rem/1.2 var(--serif)}
 .st-panel .st-sub{margin:4px 0 0;color:var(--muted);font-size:14px}

@@ -138,16 +138,30 @@ await test('Wynwood Grand: 3D site model and sun study', async () => {
   ok(st === 54 && bl === 14, `54 stacks and 14 blocks labelled (${st}, ${bl})`);
   ok(/indicative|illustrative/i.test(await page.innerText('#site-3d')), 'site model carries an indicative-only note');
   await page.selectOption('#st-month', '5'); await page.fill('#st-time', '480'); await page.dispatchEvent('#st-time', 'input');
-  ok(/Sun \d+° up, from the (NE|E|SE|N|S|NW|W|SW)/.test(await page.innerText('#st-sunpos')), 'sun position shown for the chosen month and time');
+  ok(/Morning sun from the (north-east|east|south-east)/.test(await page.innerText('#st-sunpos')), 'morning sun direction named in words (8 am in June)');
+  ok(await page.$eval('.site-sun', e => /Morning sun/.test(e.textContent) && e.style.display !== 'none'), 'sun marker labelled on the compass ring');
+  ok(await page.$$eval('.site-cmp', es => es.map(e => e.textContent).join('|')) === 'N|E · sunrise|S|W · sunset', 'compass ring marks N, E (sunrise), S, W (sunset)');
+  await page.fill('#st-time', '960'); await page.dispatchEvent('#st-time', 'input');
+  ok(/Afternoon sun from the/.test(await page.innerText('#st-sunpos')) && await page.$eval('.site-sun', e => /Afternoon sun/.test(e.textContent)), 'afternoon sun named at 4 pm');
   await page.click('[data-st-block="47"]'); await page.waitForTimeout(600);
   ok(/Stack \d+ · Blk 47/.test(await page.innerText('#st-panel')), 'picking a block selects one of its stacks');
   await page.click('[data-st-pick="53"]'); await page.waitForTimeout(400);
   const panel = await page.innerText('#st-panel');
   ok(/Stack 53/.test(panel) && /Outer walls face/.test(panel) && /h in the morning/.test(panel), 'stack panel: type, facing and sun hours');
   ok(await page.evaluate(() => { const c = document.querySelector('#st-heat'); if (!c || c.width < 100) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > d.length / 40; }), 'month-by-hour sun chart drawn');
-  const before = await page.innerText('.st-sum');
-  await page.click('[data-st-floor="top"]');
-  ok(/storey 8/.test(await page.innerText('.st-sum')) && before !== '', 'storey switch updates the sun summary');
+  await page.evaluate(() => window.__nlSite.select('20')); await page.waitForTimeout(500);   // stack 20: lower floors shaded by Blk 33 in the afternoon
+  ok(await page.$$eval('.st-bylevel tr[data-st-floor]', rs => rs.length) === 8, 'sun shown for each of the 8 storeys');
+  const lv = await page.$$eval('.st-bylevel tr[data-st-floor]', rs => rs.map(r => r.querySelectorAll('td')[1].textContent + r.querySelectorAll('td')[2].textContent));
+  ok(new Set(lv).size > 1, 'storeys differ in sun hours (' + lv.join(' ') + ')');
+  await page.click('[data-st-floor="8"]');
+  ok(/storey 8/.test(await page.innerText('.st-sum')), 'tapping a storey updates the year chart and summary');
+  // colour by sun on each floor
+  const col = () => page.evaluate(() => { const v = window.__nlSite; let c = null; v.scene.traverse(o => { if (!c && o.userData && o.userData.stack === '13' && o.userData.floor === 8 && o.material && o.material.color) c = o.material.color.getHexString(); }); return c; });
+  const typeCol = await col();
+  await page.click('[data-st-colour="sun"]'); await page.waitForTimeout(200);
+  const sunCol = await col();
+  ok(typeCol !== sunCol && !(await page.$eval('#st-legend-sun', e => e.hidden)) && await page.$eval('#st-legend-type', e => e.hidden), 'colour by sun recolours every storey and swaps the legend');
+  await page.click('[data-st-colour="type"]');
   await page.click('[data-st-unit]'); await page.waitForTimeout(600);
   ok((await page.getAttribute('.fp-tab[data-view="3d"]', 'aria-selected')) === 'true', '"See the layout in 3D" opens the unit type in 3D');
   const ev = await page.evaluate(() => window.__nlEvents.map(e => e.event));
