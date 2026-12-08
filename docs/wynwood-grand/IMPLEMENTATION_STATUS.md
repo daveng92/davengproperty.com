@@ -1,6 +1,6 @@
 # Implementation status
 
-Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026 (evening).
+Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026 (late evening).
 
 ## Done
 - Existing site audit; reference artifact inspected in full; source inventory.
@@ -11,14 +11,18 @@ Branch: `feature/wynwood-grand` (not pushed, not deployed). Updated 8 Dec 2026 (
 - Tests: 68/68 checks passing (7 Dec run; re-run 8 Dec).
 
 - Developer documents applied: 430 homes / 14 blocks / 8 storeys / unit mix confirmed; all 8 official plans on the page; site plan + 47 facilities.
-- 3D models of **3PS1** and **4P2** built from the CAD drawing and validated 12/12 (awaiting Dave's approval).
-- `tools/trace_plan.py`: reusable tracing aid (scale bar, structural walls, metre grid, overlay).
-- Tests: 103/103 passing.
+- 3D models of **all 8 unit types** built from the CAD drawings and validated 12/12 against their own plans (awaiting Dave's approval). The page shows the 3D model first for every type; the official plan is the second tab.
+- `tools/trace_plan.py`: reusable tracing aid (scale bar, structural walls, metre grid, overlay sized to each plan).
+- 3D site model of all 14 blocks / 54 stacks with a month-by-time sun study per stack (see SITE_MODEL_AND_SUN.md).
+- 16 s intro flyover video under the hero, rendered from the site model (no AI video, no cost).
+- Dave's photo from the existing site (letterbox bars cropped) in the header, hero and agent section.
+- Camera framing fits each model's actual footprint, so large layouts (5P1) are not shown small.
+- Tests: 139/139 passing.
 
 ## Pending
-- Dave's approval of the two models; permission to use developer plans in adverts; developer name/tenure/dates from the e-brochure.
-- Next models: 4PS2 (reported show unit), then the other five.
-- Video capture script (needs a validated model).
+- Dave's approval of the eight models and of the site model / sun study; permission to use developer plans in adverts; developer name/tenure/dates from the e-brochure.
+- Optional: voiceover or music on the flyover via AIcutPro (quote first).
+- Social-format (9:16) walkthrough videos from the unit models (scripts in MARKETING_VIDEO_PLAN.md).
 - Homepage link to the new page (one line in `index.html`, after approval).
 - Sitemap: the site has none; add `sitemap.xml` at release (optional).
 - Unit comparison (P2).

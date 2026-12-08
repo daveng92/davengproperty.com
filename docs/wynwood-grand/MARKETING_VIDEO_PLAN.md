@@ -4,6 +4,10 @@
 
 AIcutPro is connected in Claude as a tool set. Verified tools include: AI video/image/audio generation, voiceover stories, explainer videos, captions/auto-cut editing, upscale, cost estimate (`estimate_cost`), balance (`get_balance`), media upload, and social posting (`prepare_post`/`publish_post`). **No credits have been spent.** Every paid step will be quoted with `estimate_cost` and needs Dave's go-ahead. Nothing will be posted to social media automatically.
 
+## Done: intro flyover (8 Dec 2026)
+
+`projects/wynwood-grand/marketing/flyover.mp4`: 16 s, 1280×720, about 2 MB, embedded under the hero. Rendered frame by frame from our own 3D site model (`tools/capture_flyover.mjs`), titles with FFmpeg. **AIcutPro was not used and no credits were spent.** Optional next step: AIcutPro voiceover or music, quoted with `estimate_cost` before anything is generated.
+
 ## Principles
 
 - The floor plan footage comes from **our own 3D viewer** recorded in a browser, never from an AI video model reconstructing the unit.
@@ -12,7 +16,7 @@ AIcutPro is connected in Claude as a tool set. Verified tools include: AI video/
 
 ## Pipeline
 
-1. `tools/capture_video.mjs` (to build once a validated model exists): opens the page at 1080×1920, scripts the camera (plan → 3D → orbit → top-down → living → bedrooms → full view), saves frames.
+1. Unit walkthroughs (all 8 models are validated): a capture script like `tools/capture_flyover.mjs` that drives the floor plan viewer (`orbitTo`) instead of the site model: opens the page at 1080×1920, scripts the camera (plan → 3D → orbit → top-down → living → bedrooms → full view), saves frames.
 2. FFmpeg assembles frames to H.264 9:16, burns captions from the subtitle file.
 3. AIcutPro: voiceover (TTS) and optional intro scene, priced first.
 4. Deliverables saved to `projects/wynwood-grand/marketing/<video>/`: final MP4, script, voiceover script, `.srt`, thumbnail concept, captions for TikTok/Instagram/Facebook, YouTube Shorts title/description, hashtags, CTA link, asset sources, cost.

@@ -72,7 +72,7 @@ await test('Wynwood Grand: accuracy safeguards', async () => {
   const chips = await page.$$eval('.fp-chip', cs => cs.map(c => c.dataset.unit));
   ok(chips.join() === '3D1,3PS1,3PS2,4P1,4P2,4PS1,4PS2,5P1', 'all 8 official unit types listed: ' + chips.join());
   const with3d = await page.$$eval('.fp-chip .fp-3d', cs => cs.map(c => c.closest('.fp-chip').dataset.unit));
-  ok(with3d.join() === '3PS1,4P2', '3D offered only for the two validated models: ' + with3d.join());
+  ok(with3d.join() === chips.join(), 'every unit type offers its validated 3D model: ' + with3d.join());
   const D = await page.evaluate(() => JSON.parse(document.getElementById('nl-data').textContent));
   const sizes = Object.fromEntries(D.types.map(t => [t.code, t.areaSqft]));
   ok(JSON.stringify(sizes) === JSON.stringify({ '3D1': 829, '3PS1': 883, '3PS2': 915, '4P1': 1066, '4P2': 1076, '4PS1': 1163, '4PS2': 1173, '5P1': 1313 }), 'unit sizes match the brochure');
@@ -84,35 +84,92 @@ await test('Wynwood Grand: accuracy safeguards', async () => {
   ok(await page.$('#site-plan img') && /ES20260521-50017-CG01/.test(await page.innerText('#site-plan')), 'site plan with its building plan reference');
   ok((await page.$$('#site-plan .nl-fac li')).length === 47, 'all 47 facilities from the site plan listed');
   ok(/Last updated/.test(text), '"last updated" note');
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(900);
+  for (let y = 0, H = await page.evaluate(() => document.body.scrollHeight); y <= H; y += 500) { await page.evaluate(v => window.scrollTo(0, v), y); await page.waitForTimeout(60); }
+  await page.waitForTimeout(900);
+  const hidden = await page.$$eval('.nl-reveal', es => es.filter(e => getComputedStyle(e).opacity !== '1').map(e => (e.closest('section') || e).id));
+  ok(hidden.length === 0, 'hidden after scrolling: ' + hidden.join());
   ok(await page.$$eval('.nl-reveal', es => es.every(e => getComputedStyle(e).opacity === '1')), 'sections become visible when scrolled to');
   await ctx.close();
 });
 
-await test('Wynwood Grand: official plan and validated 3D model', async () => {
+await test('Wynwood Grand: every unit type opens in 3D first, official plan one tap away', async () => {
   const { page, ctx, errors } = await open('/wynwood-grand/?unit=4P1');
-  ok(await page.$('#fp-body img[src$="/floor-plans/4P1.webp"]'), 'selecting 4P1 shows its official plan');
-  ok(!(await page.$('.fp-tab[data-view="3d"]')), 'no 3D tab for a type without a validated model');
-  ok(/Sale and Purchase Agreement/.test(await page.innerText('#fp-body')), "developer's plan notes shown under the plan");
-  await page.click('.fp-chip[data-unit="3PS1"]');
-  ok(decodeURIComponent(await page.getAttribute('a[data-wa]', 'href')).includes('unit type 3PS1'), 'WhatsApp message carries 3PS1');
-  await page.click('.fp-tab[data-view="3d"]');
-  await page.waitForFunction(() => window.__nlViewer, null, { timeout: 20000 }); await page.waitForTimeout(600);
+  const codes = await page.$$eval('.fp-chip', cs => cs.map(c => c.dataset.unit));
+  ok(codes.length === 8, 'eight unit types listed');
+  ok(await page.$$eval('.fp-chip', cs => cs.every(c => c.querySelector('.fp-3d'))), 'every unit type is marked 3D');
+  const tabs = await page.$$eval('.fp-tab', ts => ts.map(t => t.dataset.view));
+  ok(tabs[0] === '3d' && tabs[1] === 'plan', '"3D model" tab comes before "Official plan"');
+  ok((await page.getAttribute('.fp-tab[data-view="3d"]', 'aria-selected')) === 'true', '3D is selected by default');
+  await page.locator('#fp-card').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.__nlViewer && document.querySelectorAll('.fpv-label').length > 8, null, { timeout: 20000 }); await page.waitForTimeout(500);
   const body = await page.innerText('#fp-body');
   ok(!/DRAFT/.test(body), 'validated model is not labelled draft');
   ok(/illustrative purposes only/.test(body) && /not included in the sale/.test(body), 'visualisation and furniture disclaimers beside the model');
-  const labels = await page.$$eval('.fpv-label', ls => ls.map(l => l.textContent));
-  for (const r of ['Living', 'Dining', 'Kitchen', 'Study', 'Bedroom 2', 'Bedroom 3', 'Master Bedroom', 'Bath 2', 'Master Bath', 'Balcony', 'Household shelter', 'WC'])
-    ok(labels.includes(r), `3PS1 model has ${r}, as on the official plan`);
-  await page.evaluate(() => window.__nlViewer.focusRoom('study')); await page.waitForTimeout(800);
-  ok(/Study/.test(await page.innerText('#fp-room')), 'room focus works on the real model');
-  await page.screenshot({ path: 'tests/out/shots/wynwood-3ps1-3d.png' });
-  await page.click('.fp-chip[data-unit="4P2"]'); await page.click('.fp-tab[data-view="3d"]');
-  await page.waitForFunction(() => window.__nlViewer && document.querySelectorAll('.fpv-label').length > 10, null, { timeout: 20000 }); await page.waitForTimeout(600);
-  const l2 = await page.$$eval('.fpv-label', ls => ls.map(l => l.textContent));
-  ok(['Bedroom 2', 'Bedroom 3', 'Bedroom 4', 'Master Bedroom'].every(r => l2.includes(r)), '4P2 model has four bedrooms');
+  await page.click('.fp-tab[data-view="plan"]');
+  ok(await page.$('#fp-body img[src$="/floor-plans/4P1.webp"]'), 'Official plan tab shows the developer plan');
+  ok(/Sale and Purchase Agreement/.test(await page.innerText('#fp-body')), "developer's plan notes shown under the plan");
+  // every type: 3D opens by default with the rooms from its official plan
+  const expect = { '3D1': ['Bedroom 2', 'Bedroom 3', 'Master Bedroom', 'Kitchen'], '3PS1': ['Study', 'Bedroom 3', 'WC'], '3PS2': ['Study', 'Bedroom 3', 'WC'],
+    '4P1': ['Bedroom 4', 'Master Bedroom', 'WC'], '4P2': ['Bedroom 4', 'Master Bedroom', 'WC'], '4PS1': ['Bedroom 4', 'Study', 'Household shelter'],
+    '4PS2': ['Bedroom 4', 'Study', 'Household shelter'], '5P1': ['Bedroom 5', 'Junior Master Bedroom', 'Bath 3', 'Master Bedroom'] };
+  for (const c of codes) {
+    await page.click(`.fp-chip[data-unit="${c}"]`);
+    ok((await page.getAttribute('.fp-tab[data-view="3d"]', 'aria-selected')) === 'true', `${c}: 3D shown first`);
+    await page.waitForFunction(() => window.__nlViewer && document.querySelectorAll('.fpv-label').length > 6, null, { timeout: 20000 }); await page.waitForTimeout(400);
+    const labels = await page.$$eval('.fpv-label', ls => ls.map(l => l.textContent));
+    ok((expect[c] || []).every(r => labels.includes(r)), `${c}: model has ${(expect[c] || []).join(', ')}`);
+    ok(decodeURIComponent(await page.getAttribute('a[data-wa]', 'href')).includes('unit type ' + c), `${c}: WhatsApp message carries the unit type`);
+    if (c === '3PS1' || c === '5P1') await page.screenshot({ path: `tests/out/shots/wynwood-${c.toLowerCase()}-3d.png` });
+  }
+  await page.evaluate(() => window.__nlViewer.focusRoom('bed5')); await page.waitForTimeout(800);
+  ok(/Bedroom 5/.test(await page.innerText('#fp-room')), 'room focus works on the real model');
   ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
-  await page.screenshot({ path: 'tests/out/shots/wynwood-4p2-3d.png' });
+  await ctx.close();
+});
+
+await test('Wynwood Grand: 3D site model and sun study', async () => {
+  const { page, ctx, errors } = await open('/wynwood-grand/');
+  ok(await page.evaluate(() => !!(document.querySelector('#site-3d').compareDocumentPosition(document.querySelector('#site-plan')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'site model sits before the official site plan');
+  await page.locator('#st-stage').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.__nlSite, null, { timeout: 30000 }); await page.waitForTimeout(800);
+  ok(await page.$('#st-stage canvas'), 'site model canvas created');
+  const st = await page.$$eval('.site-stack', ls => ls.length), bl = await page.$$eval('.site-block', ls => ls.length);
+  ok(st === 54 && bl === 14, `54 stacks and 14 blocks labelled (${st}, ${bl})`);
+  ok(/indicative|illustrative/i.test(await page.innerText('#site-3d')), 'site model carries an indicative-only note');
+  await page.selectOption('#st-month', '5'); await page.fill('#st-time', '480'); await page.dispatchEvent('#st-time', 'input');
+  ok(/Sun \d+° up, from the (NE|E|SE|N|S|NW|W|SW)/.test(await page.innerText('#st-sunpos')), 'sun position shown for the chosen month and time');
+  await page.click('[data-st-block="47"]'); await page.waitForTimeout(600);
+  ok(/Stack \d+ · Blk 47/.test(await page.innerText('#st-panel')), 'picking a block selects one of its stacks');
+  await page.click('[data-st-pick="53"]'); await page.waitForTimeout(400);
+  const panel = await page.innerText('#st-panel');
+  ok(/Stack 53/.test(panel) && /Outer walls face/.test(panel) && /h in the morning/.test(panel), 'stack panel: type, facing and sun hours');
+  ok(await page.evaluate(() => { const c = document.querySelector('#st-heat'); if (!c || c.width < 100) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > d.length / 40; }), 'month-by-hour sun chart drawn');
+  const before = await page.innerText('.st-sum');
+  await page.click('[data-st-floor="top"]');
+  ok(/storey 8/.test(await page.innerText('.st-sum')) && before !== '', 'storey switch updates the sun summary');
+  await page.click('[data-st-unit]'); await page.waitForTimeout(600);
+  ok((await page.getAttribute('.fp-tab[data-view="3d"]', 'aria-selected')) === 'true', '"See the layout in 3D" opens the unit type in 3D');
+  const ev = await page.evaluate(() => window.__nlEvents.map(e => e.event));
+  ok(ev.includes('site_model_opened') && ev.includes('site_stack_selected'), 'site model analytics events');
+  ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
+  await page.locator('#st-stage').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'tests/out/shots/wynwood-site-3d.png' });
+  await ctx.close();
+});
+
+await test('Wynwood Grand: intro flyover video and agent photo', async () => {
+  const { page, ctx, errors } = await open('/wynwood-grand/');
+  const v = await page.$('#nl-video');
+  ok(v, 'intro video embedded');
+  ok(await page.evaluate(() => { const v = document.querySelector('#nl-video'); return v.muted && v.hasAttribute('playsinline') && v.hasAttribute('controls') && v.preload === 'none'; }), 'video is muted, inline, has controls and does not preload');
+  ok(/indicative 3D site model/.test(await page.innerText('.nl-intro-video')) && /Not an artist/.test(await page.innerText('.nl-intro-video')), 'video caption says what it is');
+  const head = await page.evaluate(() => fetch('/projects/wynwood-grand/marketing/flyover.mp4').then(r => r.ok));
+  ok(head, 'video file served');
+  ok(await page.$('img.nl-brand-av[src$="agent-dave-ng-avatar.webp"]'), 'header shows Dave\'s photo');
+  ok(await page.$('.nl-hero-agent img'), 'hero shows Dave\'s photo');
+  ok(await page.evaluate(() => { const im = [...document.querySelectorAll('img[src*="agent-dave-ng"]')].filter(i => i.alt !== ''); return im.length >= 2 && im.every(i => i.alt.includes('Dave Ng')); }), 'agent photos have alt text (header icon is decorative)');
+  await page.locator('#nl-video').scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+  ok((await page.evaluate(() => window.__nlEvents.map(e => e.event))).includes('intro_video_viewed'), 'video view event when it comes on screen');
+  ok(errors.length === 0, 'no script errors: ' + errors.join(' | '));
   await ctx.close();
 });
 
@@ -121,6 +178,7 @@ await test('Wynwood Grand: release build is blocked until approvals', async () =
   try { execSync('python3 tools/build_project_page.py wynwood-grand --release', { stdio: 'pipe' }); }
   catch (e) { out = String(e.stdout); }
   ok(/RELEASE BLOCKED/.test(out) && /not yet approved by the agent/.test(out), 'release refuses models without the agent\'s approval');
+  ok(/site model and sun study not yet approved/.test(out), 'release refuses the site model and sun study without approval');
   execSync('python3 tools/build_project_page.py wynwood-grand', { stdio: 'pipe' }); // restore review build
 });
 

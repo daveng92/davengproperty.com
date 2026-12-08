@@ -45,3 +45,7 @@ Total to an 11 Dec release with two 3D layouts: about 15â€“18 h, inside the 12â€
 ## Cost
 
 Cash: **$0**. No new hosting, services or subscriptions. AIcutPro credits only with prior quote and approval.
+
+## Scope change (8 Dec 2026)
+
+At Dave's request: 3D models for all eight unit types (3D shown before the 2D plan), a 3D site model with a per-stack sun study, an intro flyover video and his photo on the page. These replace the earlier "sunlight simulation and stack selection out of scope" note. Details: SITE_MODEL_AND_SUN.md, FLOOR_PLAN_VALIDATION.md.

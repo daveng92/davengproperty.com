@@ -1,0 +1,35 @@
+# 3D site model, sun study and intro flyover
+
+Added 8 Dec 2026 at Dave's request ("a 3D view of each unit stack and block and the time series of the sun facing on each stack and block"; "a short video ... flyover of the whole development as an introduction"). The first sprint had listed sunlight simulation and stack selection as out of scope; this request overrides that.
+
+## What is on the page
+
+- **Blocks, stacks & sun** section (`#site-3d`), placed before the official site plan. All 14 blocks and 54 stacks in 3D on a ground made from the site plan. Month and time controls move the sun and shadows; "Play the day" runs 7 am to 7 pm.
+- Tapping a stack (or a block button, or a row in the block table) shows: unit type and size, which way its outer walls face, a month-by-time chart of direct sun on those walls (blue morning, orange afternoon), average morning and afternoon sun hours for low, middle and high storeys, a button to open that unit type in 3D, and a WhatsApp button that names the stack.
+- **Intro video** under the hero: 16 s flyover of the same site model with titles (`projects/wynwood-grand/marketing/flyover.mp4`, about 2 MB). Muted, plays only while on screen, does not download until then.
+
+## How it is made
+
+| Step | Tool | Source |
+|---|---|---|
+| Unit outlines and block layout | colour tracing of the site plan (one-off, scratch scripts) → `projects/wynwood-grand/site/site.json` | Site plan, BP CX ES No. ES20260521-50017-CG01, 30 Oct 2026; 0–25 m scale bar (1 m = 3.208 pt) |
+| Stack → unit type | brochure type schedule | checked: 0 mismatches across 54 stacks |
+| North | site plan north point: 21° anticlockwise from page-up | |
+| Heights | 8 storeys × 3.15 m + roof | 8 storeys from developer documents; storey height assumed |
+| Sun positions | NOAA formula, lat 1.4285, lon 103.7955, UTC+8, 21st of each month, every 15 min 07:00–19:00 | |
+| Sun on each stack | `tools/sun_study.py projects/wynwood-grand/site/site.json` → `site/sun.json` | shadows from the development's own blocks only |
+| Viewer | `shared/site-viewer/site.js` (same vendored Three.js, loads only when the section is near the screen) | |
+| Flyover | `tools/capture_flyover.mjs` renders frames from the same viewer; FFmpeg adds titles and encodes | no AI video generation used |
+
+Sanity checks done: east-facing stack 13 gets its sun in the morning; south-south-west stack 22 gets more sun in December than in June, as expected just north of the equator.
+
+## Limits (stated on the page under the model)
+
+- Indicative only. The site plan itself says unit outlines are not a representation of the actual units.
+- Trees, balconies, A/C ledges, the multi-storey car park roof details and all buildings outside the site are not modelled.
+- Sun hours describe sun on the stack's outer walls, not inside a particular unit.
+- The site model and sun study are blocked from the release build until Dave sets `"siteModelApproved": true` in `projects/wynwood-grand/project.json`.
+
+## Video: AIcutPro not used
+
+The flyover is rendered from our own model with free tools (Playwright + FFmpeg), so it shows the real block layout and costs nothing. AIcutPro could add a voiceover or music; that is optional and would be quoted with `estimate_cost` first.

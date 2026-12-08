@@ -1,6 +1,6 @@
 # Release checklist (Wynwood Grand page)
 
-`python3 tools/build_project_page.py wynwood-grand --release` refuses to build until the data items below are done. Last run (8 Dec, after developer documents): **blocked** on 3 things only: (1) your approval of the 3PS1 and 4P2 models, (2) `publish: true`, (3) the two items in `shared/agent.json` `_toConfirm`. Unconfirmed facts are now simply hidden on the release build.
+`python3 tools/build_project_page.py wynwood-grand --release` refuses to build until the data items below are done. Last run (8 Dec, after developer documents): **blocked** on 4 things only: (1) your approval of the eight unit models, (2) your approval of the site model and sun study (`siteModelApproved`), (3) `publish: true`, (4) the two items in `shared/agent.json` `_toConfirm`. Unconfirmed facts are now simply hidden on the release build.
 
 ## Data and accuracy
 - [x] Facts from the developer documents marked `developer-confirmed`; the rest hidden on release
@@ -8,8 +8,9 @@
 - [x] Unit types, sizes and home counts copied from the official floor plan book (test checks them)
 - [x] Official 2D plans added with the developer's notes
 - [ ] Confirm agents may show the floor plans and site plan in their own adverts (Huttons/CDL project rules)
-- [x] 3PS1 and 4P2: 12/12 checks passed, overlay evidence saved
+- [x] All 8 unit types: 12/12 checks passed, overlay evidence saved in `projects/wynwood-grand/validation/`
 - [ ] Dave looks at each model next to its plan and sets `validation.approvedBy` (e.g. "Dave Ng, 9 Dec 2026")
+- [ ] Dave looks at the site model and sun study and sets `"siteModelApproved": true` in project.json
 - [ ] Hero image is an approved artist's impression with credit (or no image)
 
 ## Compliance (CEA)
@@ -22,7 +23,7 @@
 - [ ] `_toConfirm` cleared in `shared/agent.json`
 
 ## Technical
-- [x] Automated tests pass (103/103 on 8 Dec)
+- [x] Automated tests pass (139/139 on 8 Dec)
 - [x] Existing homepage and enquiry form untouched (test + git diff)
 - [ ] `publish: true` in project.json, release build, re-run tests
 - [ ] Merge to `main` (Dave's approval) → Cloudflare Pages deploys automatically
