@@ -12,7 +12,7 @@
   "photo": "/images/agent-dave-ng-portrait.webp",
   "leadForm": {
     "provider": "google-sheet",
-    "sheetEndpoint": null,
+    "sheetEndpoint": "https://script.google.com/macros/s/AKfycbx2gFBxbQ9BOkeT-ye1fKJkV56HC83mTC4-pmnusuoT4o7w8RS9F-4kO_qHsqSM9D2z/exec",
     "sheet": "https://docs.google.com/spreadsheets/d/1DY5TYyyeawKW25qyAjGTrj3FuqH-dtaQImIj_2nd-kc/edit",
     "fallback": "https://formsubmit.co/ajax/davengproperty@hotmail.com",
     "_note": "Enquiries go to the 'Wynwood Grand – Enquiries' Google Sheet through the Apps Script in tools/leads/ (it also emails an alert). Paste the web app URL (ends in /exec) into sheetEndpoint after deploying. Until then, and if the sheet cannot be reached, the form falls back to the existing email service."

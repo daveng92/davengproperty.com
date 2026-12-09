@@ -63,7 +63,7 @@ open(os.path.join(out, "sitemap.xml"), "w").write(
     f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{site}</loc></url></urlset>\n')
 open(os.path.join(out, "_headers"), "w").write(
     "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
-    "/\n  Cache-Control: public, max-age=0, must-revalidate\n/projects/*\n  Cache-Control: public, max-age=86400\n/shared/*\n  Cache-Control: public, max-age=86400\n")
+    "/\n  Cache-Control: public, max-age=0, must-revalidate\n/thank-you/\n  Cache-Control: public, max-age=0, must-revalidate\n/projects/*\n  Cache-Control: public, max-age=3600\n/shared/*\n  Cache-Control: public, max-age=600\n")
 if os.path.exists(zpath): os.remove(zpath)
 with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for d, _, fs in os.walk(out):
