@@ -332,3 +332,27 @@ dialog.fp-zoom button{position:sticky;top:8px;float:right;margin:8px;min-height:
 .nl-gmap{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 18px;aspect-ratio:16/9;background:#e9ecef}
 .nl-gmap iframe{width:100%;height:100%;border:0;display:block}
 @media (max-width:640px){.nl-gmap{aspect-ratio:4/5}}
+
+/* guide prices */
+.nl-pr-wrap{margin:28px 0 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.nl-pr{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+.nl-pr th,.nl-pr td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.nl-pr thead th{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#faf8f3}
+.nl-pr tbody tr:last-child th,.nl-pr tbody tr:last-child td{border-bottom:0}
+.nl-pr tbody th{font-weight:600}
+.nl-pr-code{margin-left:8px;font-size:12px;font-weight:500;color:var(--muted)}
+.nl-pr-from b{font:700 1.15rem/1 var(--serif);color:var(--navy-900)}
+.nl-pr-note{margin:14px 0 0;max-width:70ch;font-size:13px;color:var(--muted)}
+.nl-pr-cta{margin:20px 0 0}
+@media (max-width:639px){
+  .nl-pr-wrap{overflow:visible}
+  .nl-pr{min-width:0}
+  .nl-pr thead{display:none}
+  .nl-pr tbody tr{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:4px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .nl-pr tbody tr:last-child{border-bottom:0}
+  .nl-pr th,.nl-pr td{padding:0;border:0;white-space:normal}
+  .nl-pr tbody th{grid-column:1/-1}
+  .nl-pr-size,.nl-pr-psf{font-size:13px;color:var(--muted)}
+  .nl-pr-from{grid-column:2;grid-row:2/4;align-self:center;text-align:right}
+  .nl-pr-size{grid-column:1;grid-row:2}.nl-pr-psf{grid-column:1;grid-row:3}
+}

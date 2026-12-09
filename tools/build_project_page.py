@@ -76,13 +76,33 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
 
     # ---- preview ----
     pv = proj.get("preview") or {}
-    if pv.get("text") and (pv.get("status") == "developer-confirmed" or (pv.get("status") == "third-party" and show_tp)):
-        if pv["status"] != "developer-confirmed" and release:
-            problems.append("preview date is not developer-confirmed")
-        tbc = ' <span class="tag-tbc">To be confirmed</span>' if pv["status"] != "developer-confirmed" else ""
+    ok_pv = ("developer-confirmed", "agent-confirmed")   # agent-confirmed: the marketing agent has confirmed it (recorded with name and date)
+    if pv.get("text") and (pv.get("status") in ok_pv or (pv.get("status") == "third-party" and show_tp)):
+        if pv["status"] not in ok_pv and release:
+            problems.append("preview date is not confirmed")
+        if pv["status"] == "agent-confirmed" and not pv.get("confirmedBy"):
+            problems.append("preview date marked agent-confirmed without confirmedBy")
+        tbc = ' <span class="tag-tbc">To be confirmed</span>' if pv["status"] not in ok_pv else ""
         preview = f'<p class="nl-preview"><b>{E(pv["text"])}</b>{tbc}</p>'
     else:
         preview = '<p class="nl-preview"><b>Preview dates to be announced.</b> Register to be told first.</p>'
+
+    # ---- guide prices (only when the agent has supplied them, with a date) ----
+    pr = proj.get("prices") or {}
+    prices_html = ""
+    if pr.get("items") and pr.get("asOf") and pr.get("source"):
+        def money(v):
+            return f"S${v/1e6:.3f}m".replace(".000m", "m")
+        rows = "".join(
+            f'<tr><th scope="row">{E(i["type"])}<span class="nl-pr-code">{E(i["code"])}</span></th><td class="nl-pr-size">{i["sqft"]:,} sq ft</td>'
+            f'<td class="nl-pr-from">from <b>{money(i["from"])}</b></td><td class="nl-pr-psf">S${i["psf"]:,} psf</td></tr>' for i in pr["items"])
+        prices_html = (f'<section class="nl-sec" id="prices" aria-labelledby="pr-h"><div class="wrap nl-reveal">'
+                       f'<p class="nl-kicker">Guide prices</p><h2 class="nl-h2" id="pr-h">Prices from</h2>'
+                       f'<div class="nl-pr-wrap"><table class="nl-pr"><thead><tr><th scope="col">Unit type</th><th scope="col">Size</th>'
+                       f'<th scope="col">Guide price</th><th scope="col">Price psf</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                       f'<p class="nl-pr-note">{E(proj["disclosures"]["prices"])}</p>'
+                       f'<p class="nl-pr-cta"><a class="btn btn-gold" href="#enquire" data-track="prices_ask_click">Ask for the latest price list</a></p>'
+                       f'</div></section>')
 
     # ---- unit types + 3D gate ----
     types_out, chips_by_bed = [], {}
@@ -299,7 +319,8 @@ def build(slug, release=False, allow_draft_3d=False, projects_dir="projects", ou
         "WA_LINK": E(wa_link(agent, proj["name"])), "WA_ICON": WA_ICON,
         "HERO_IMAGE": hero_img, "EYEBROW": E(hero.get("eyebrow", proj["type"])), "NAME": E(proj["name"]),
         "HEADLINE": E(hero.get("headline", "")), "SUB": E(hero.get("sub", "")), "PREVIEW": preview,
-        "PRICES_NOTE": E(proj["disclosures"]["prices"]),
+        "PRICES_NOTE": E(proj["disclosures"]["prices"]), "PRICES": prices_html,
+        "PRICES_NAV": '<a class="nl-link" href="#prices">Prices</a>' if prices_html else "",
         "VIS_NOTE": E(proj["disclosures"]["visualisation"]),
         "FACTS": "".join(facts_html), "FACTS_LEGEND": legend, "FP_INTRO": E(intro), "FLOOR_PLANS": floor,
         "UNIT_OPTIONS": unit_opts, "SITE_PLAN": site_plan, "LOCATION_MAP": loc_map, "INTERIORS": interiors,

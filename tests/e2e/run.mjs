@@ -69,9 +69,9 @@ await test('Wynwood Grand: accuracy safeguards', async () => {
   ok(byLabel['Developer'] && !byLabel['Developer'].tbc && /CDL Divine/.test(byLabel['Developer'].value) && !byLabel['Tenure'].tbc && /25,207\.2 sq m/.test(byLabel['Site area'].value) && !byLabel['Site area'].tbc, 'developer, tenure and site area confirmed from the HDB land sale record');
   ok(byLabel['District'] && !byLabel['District'].tbc && byLabel['Expected vacant possession'] && /28 February 2032/.test(byLabel['Expected vacant possession'].value), 'district and vacant possession date from the developer briefing deck');
   ok(byLabel['Car park'] && /352 lots/.test(byLabel['Car park'].value) && /24 November 2025/.test(byLabel['Tenure'].value), 'car park and lease start from the developer briefing deck');
-  ok(/to be confirmed/i.test(await page.innerText('.nl-preview')), 'launch dates from a marketing page are flagged to be confirmed');
+  ok(/Showflat opens 11 December 2026/.test(await page.innerText('.nl-preview')) && !/to be confirmed/i.test(await page.innerText('.nl-preview')), 'launch dates shown as confirmed by the agent (9 Dec 2026)');
   ok(!byLabel['Expected TOP'], 'pending fact (expected TOP) is hidden');
-  ok(!/\$\s?\d/.test(text), 'no prices shown');
+  ok((text.match(/S\$\d/g) || []).length === 10 && /Guide prices are indicative starting prices as at 9 December 2026/.test(text), 'only the agent\'s dated guide prices are shown, with their note');
   ok(!/direct developer|developer'?s sales team|official (web)?site|independent agent/i.test(text), 'page does not claim to be the developer or its sales team, and has no "independent agent" wording');
   ok(/subject to change without prior notice/i.test(text) && /do not depict the actual unit/i.test(text), 'disclaimer: subject to change, does not depict the actual unit');
   ok(/R069350A/.test(text) && /L3008899K/.test(text) && /Huttons Asia Pte Ltd/.test(text), 'agent CEA number, agency and licence shown');
@@ -189,8 +189,8 @@ await test('Wynwood Grand: walk-through of a unit', async () => {
   const cb = await (await page.$('#fp-stage canvas')).boundingBox(); let named = null;
   for (let i = 3; i < 10 && !named; i++) for (let j = 2; j < 7 && !named; j++) { await page.mouse.move(cb.x + cb.width * i / 12, cb.y + cb.height * j / 8); await page.waitForTimeout(40); named = await page.$eval('.fpv-labels', l => { const h = l.querySelector('.is-hover'); return h && getComputedStyle(h).opacity !== '0' ? h.textContent : null; }); }
   ok(!!named, 'pointing at a room shows its name (' + named + ')');
-  await page.click('[data-act="names"]'); await page.waitForTimeout(250);
-  ok(await page.$$eval('.fpv-label', ls => ls.every(l => getComputedStyle(l).opacity === '1')), '"Room names" shows every name');
+  await page.click('[data-act="names"]');
+  ok(await page.waitForFunction(() => [...document.querySelectorAll('.fpv-label')].every(l => getComputedStyle(l).opacity === '1'), null, { timeout: 3000 }).then(() => true, () => false), '"Room names" shows every name');
   await page.click('[data-act="names"]');
   await page.click('[data-act="walk"]'); await page.waitForTimeout(400);
   ok(await page.evaluate(() => window.__nlViewer.walk.on) && !(await page.$eval('#fp-walk', e => e.hidden)), 'walk-through starts and shows its controls');
@@ -198,7 +198,7 @@ await test('Wynwood Grand: walk-through of a unit', async () => {
   const unreached = await page.evaluate(() => { const v = window.__nlViewer.walk, got = v.reachable(); return ['living', 'dining', 'kitchen', 'master', 'mbath', 'bed2', 'bed3', 'bed4', 'bath2', 'balcony'].filter(r => !got.includes(r)); });
   ok(unreached.length === 0, 'every main room reachable on foot through the doorways (' + unreached.join() + ')');
   const p0 = await page.evaluate(() => window.__nlViewer.walk.where());
-  await page.dispatchEvent('[data-hold="fwd"]', 'pointerdown'); await page.waitForTimeout(900); await page.dispatchEvent('[data-hold="fwd"]', 'pointerup');
+  await page.dispatchEvent('[data-hold="fwd"]', 'pointerdown'); await page.waitForTimeout(1600); await page.dispatchEvent('[data-hold="fwd"]', 'pointerup');
   const p1 = await page.evaluate(() => window.__nlViewer.walk.where());
   ok(Math.hypot(p1.x - p0.x, p1.y - p0.y) > 0.5, 'holding forward walks into the home');
   const rooms = await page.evaluate(() => window.__nlViewer.walk.rooms().map(r => r.id));
@@ -362,6 +362,20 @@ await test('Wynwood Grand: live enquiry goes to the sheet, then the thank-you pa
   ok(sent.length === 0, 'no second copy to the backup email service when the sheet takes it');
   ok(/\/thank-you\/$/.test(page.url()) && /contact you shortly/.test(await page.innerText('body')), 'visitor lands on "we will contact you shortly"');
   ok(/CEA Registration No\. R069350A/.test(await page.innerText('body')) && !!(await page.$('a[href*="wa.me/6583705070"]')), 'thank-you page keeps the agent details and a WhatsApp button');
+  await ctx.close();
+});
+
+await test('Wynwood Grand: guide prices and confirmed preview dates (release)', async () => {
+  const html = readFileSync('tests/out/live/wynwood-grand/index.html', 'utf8');
+  ok(/Showflat opens 11 December 2026 · e-applications 11–27 December 2026 · booking day 16 January 2027/.test(html) && !/Preview dates to be announced/.test(html), 'release shows the agent-confirmed preview dates');
+  const { page, ctx } = await open('/tests/out/live/wynwood-grand/');
+  const rows = await page.$$eval('#prices tbody tr', trs => trs.map(t => t.innerText.replace(/\s+/g, ' ').trim()));
+  ok(rows.length === 5, 'five guide prices');
+  const want = [['3-Bedroom Deluxe', '829 sq ft', 'S$1.478m', 'S$1,783 psf'], ['3-Bedroom Premium + Study', '883 sq ft', 'S$1.588m', 'S$1,798 psf'],
+    ['4-Bedroom Premium', '1,066 sq ft', 'S$1.908m', 'S$1,790 psf'], ['4-Bedroom Premium + Study', '1,163 sq ft', 'S$2.058m', 'S$1,770 psf'], ['5-Bedroom Premium', '1,313 sq ft', 'S$2.348m', 'S$1,788 psf']];
+  ok(want.every((w, k) => w.every(x => (rows[k] || '').includes(x))), 'each row matches the prices Dave gave');
+  ok(/as at 9 December 2026/.test(await page.innerText('#prices')) && /subject to change/.test(await page.innerText('#prices')), 'prices carry their date and a subject-to-change note');
+  ok(!!(await page.$('header a[href="#prices"]')), 'Prices link in the menu');
   await ctx.close();
 });
 

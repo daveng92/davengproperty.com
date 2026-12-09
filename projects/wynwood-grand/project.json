@@ -20,7 +20,7 @@
     "imageCredit": "Artist's impression of Aqua Sanctuary, from the developer's project briefing"
   },
   "preview": {
-    "status": "third-party",
+    "status": "agent-confirmed",
     "text": "Showflat opens 11 December 2026 · e-applications 11–27 December 2026 · booking day 16 January 2027",
     "sources": [
       "propertyinsider.sg (reported 11-27 Dec 2026 e-application)",
@@ -28,7 +28,8 @@
       "newlaunchescondo.sg",
       "woodlandsdrive-ec.com (99.co marketing page, checked 8 Dec 2026): 'Showflat Opens 11 December 2026', e-applications 11-27 Dec 2026, booking 16 Jan 2027"
     ],
-    "note": "Not on the developer documents supplied or any government record; to be confirmed against CDL's own launch materials."
+    "note": "Confirmed as correct by the marketing agent on 9 Dec 2026. Earlier third-party sources kept for reference.",
+    "confirmedBy": "Dave Ng (Huttons Asia), 9 December 2026"
   },
   "facts": [
     {
@@ -447,7 +448,7 @@
   "disclosures": {
     "notDeveloper": null,
     "visualisation": "3D visualisation is for illustrative purposes only and is based on the available developer floor plan. Furniture, finishes, proportions and other visual details may differ from the actual property. Furniture shown is not included in the sale. Refer to official developer documents for confirmed specifications.",
-    "prices": "No prices are shown. Prices and availability are set by the developer at launch; ask for the latest official price list.",
+    "prices": "Guide prices are indicative starting prices as at 9 December 2026 for the unit size shown, and are subject to change and availability without prior notice. They are not an offer. Ask us for the latest price list and availability before you decide.",
     "plans": "Floor plans are the developer's. Area includes balcony and private enclosed space (PES) where applicable and excludes the RC ledge and A/C ledge. Plans are subject to change as may be required by the relevant authorities and to final survey. The Sale and Purchase Agreement contains the entire agreement between the developer and the purchaser."
   },
   "developerMaterials": {
@@ -496,5 +497,47 @@
     ],
     "source": "Wynwood Grand Virtual Brief for JMA (CDL project briefing deck, Dec 2026), pp.49-55 and p.31"
   },
-  "siteModelApproved": "Dave Ng: instructed release on 8 Dec 2026 after reviewing the models"
+  "siteModelApproved": "Dave Ng: instructed release on 8 Dec 2026 after reviewing the models",
+  "prices": {
+    "status": "agent-provided",
+    "source": "Guide prices provided by Dave Ng (Huttons Asia) on 9 December 2026",
+    "asOf": "9 December 2026",
+    "items": [
+      {
+        "type": "3-Bedroom Deluxe",
+        "code": "3D1",
+        "sqft": 829,
+        "from": 1478000,
+        "psf": 1783
+      },
+      {
+        "type": "3-Bedroom Premium + Study",
+        "code": "3PS1",
+        "sqft": 883,
+        "from": 1588000,
+        "psf": 1798
+      },
+      {
+        "type": "4-Bedroom Premium",
+        "code": "4P1",
+        "sqft": 1066,
+        "from": 1908000,
+        "psf": 1790
+      },
+      {
+        "type": "4-Bedroom Premium + Study",
+        "code": "4PS1",
+        "sqft": 1163,
+        "from": 2058000,
+        "psf": 1770
+      },
+      {
+        "type": "5-Bedroom Premium",
+        "code": "5P1",
+        "sqft": 1313,
+        "from": 2348000,
+        "psf": 1788
+      }
+    ]
+  }
 }
