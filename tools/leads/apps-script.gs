@@ -99,3 +99,14 @@ function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setM
 function testAlert() {
   doPost({ postData: { contents: JSON.stringify({ name: 'Test enquiry', phone: '+65 8000 0000', request: 'book a showflat appointment', unit: '4PS2', consent: 'yes', page: 'test', source: 'test', project: 'Wynwood Grand' }) } });
 }
+
+// Diagnostic: sends one WhatsApp and logs CallMeBot's reply (the key itself is never logged).
+function checkWhatsApp() {
+  const key = PropertiesService.getScriptProperties().getProperty('CALLMEBOT_APIKEY');
+  console.log('key saved: ' + (key ? 'yes, ' + String(key).length + ' digits' : 'NO'));
+  if (!key) return;
+  const url = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(WA_TO) +
+              '&text=' + encodeURIComponent('Wynwood Grand alert test') + '&apikey=' + encodeURIComponent(key);
+  const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  console.log('CallMeBot HTTP ' + r.getResponseCode() + ': ' + r.getContentText().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(String(key), '[key]').slice(0, 500));
+}
