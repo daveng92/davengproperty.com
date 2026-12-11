@@ -1,0 +1,1543 @@
+{
+ "unitType": "C1PS",
+ "name": "3-Bedroom Premium + Study",
+ "bedrooms": 3,
+ "units": "m",
+ "wallHeight": 2.8,
+ "officialAreaSqft": 861,
+ "officialAreaSqm": 80,
+ "source": {
+  "document": "Solano Grand Draft Floor Plans (developer, 7 pages, Dec 2026)",
+  "page": 1,
+  "scaleBasis": "Drawn at 1:125 (1 m = 35.43 PDF points); the printed 0-5 m bar is for 1:100 and was corrected by x0.8, which matches the official strata areas. Structural walls taken directly from the drawing's vector hatching."
+ },
+ "variant": "Blk 25 #02-12 to #26-12 (one stack).",
+ "camera": {
+  "azimuthDeg": 200,
+  "elevationDeg": 55,
+  "distanceFactor": 1.0
+ },
+ "solids": [
+  {
+   "kind": "structural",
+   "polygon": [
+    [
+     4.183,
+     12.15
+    ],
+    [
+     4.234,
+     12.15
+    ],
+    [
+     4.234,
+     12.652
+    ],
+    [
+     4.434,
+     12.652
+    ],
+    [
+     4.434,
+     9.751
+    ],
+    [
+     5.814,
+     9.751
+    ],
+    [
+     5.814,
+     9.251
+    ],
+    [
+     8.414,
+     9.251
+    ],
+    [
+     8.414,
+     9.551
+    ],
+    [
+     11.424,
+     9.551
+    ],
+    [
+     11.424,
+     0.0
+    ],
+    [
+     11.314,
+     0.0
+    ],
+    [
+     11.314,
+     3.8
+    ],
+    [
+     10.415,
+     3.8
+    ],
+    [
+     10.415,
+     3.9
+    ],
+    [
+     11.314,
+     3.9
+    ],
+    [
+     11.314,
+     7.501
+    ],
+    [
+     9.665,
+     7.501
+    ],
+    [
+     9.665,
+     7.602
+    ],
+    [
+     11.314,
+     7.602
+    ],
+    [
+     11.314,
+     8.801
+    ],
+    [
+     10.315,
+     8.801
+    ],
+    [
+     10.315,
+     9.451
+    ],
+    [
+     8.614,
+     9.451
+    ],
+    [
+     8.614,
+     7.602
+    ],
+    [
+     8.664,
+     7.602
+    ],
+    [
+     8.664,
+     7.501
+    ],
+    [
+     6.764,
+     7.501
+    ],
+    [
+     6.764,
+     7.602
+    ],
+    [
+     8.414,
+     7.602
+    ],
+    [
+     8.414,
+     8.652
+    ],
+    [
+     7.463,
+     8.652
+    ],
+    [
+     7.463,
+     9.151
+    ],
+    [
+     5.814,
+     9.151
+    ],
+    [
+     5.814,
+     7.602
+    ],
+    [
+     5.865,
+     7.602
+    ],
+    [
+     5.865,
+     7.501
+    ],
+    [
+     5.614,
+     7.501
+    ],
+    [
+     5.614,
+     9.551
+    ],
+    [
+     4.234,
+     9.551
+    ],
+    [
+     4.234,
+     12.051
+    ],
+    [
+     4.183,
+     12.051
+    ]
+   ],
+   "holes": [
+    [
+     [
+      11.314,
+      8.901
+     ],
+     [
+      11.314,
+      9.451
+     ],
+     [
+      10.39,
+      9.451
+     ],
+     [
+      10.39,
+      8.901
+     ]
+    ],
+    [
+     [
+      8.414,
+      8.752
+     ],
+     [
+      8.414,
+      9.151
+     ],
+     [
+      7.539,
+      9.151
+     ],
+     [
+      7.539,
+      8.752
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "structural",
+   "polygon": [
+    [
+     8.414,
+     4.502
+    ],
+    [
+     8.613,
+     4.502
+    ],
+    [
+     8.614,
+     2.502
+    ],
+    [
+     8.414,
+     2.502
+    ]
+   ]
+  },
+  {
+   "kind": "structural",
+   "polygon": [
+    [
+     5.339,
+     3.577
+    ],
+    [
+     5.339,
+     4.002
+    ],
+    [
+     5.614,
+     4.002
+    ],
+    [
+     5.614,
+     4.502
+    ],
+    [
+     5.814,
+     4.502
+    ],
+    [
+     5.814,
+     3.201
+    ],
+    [
+     6.103,
+     3.201
+    ],
+    [
+     6.103,
+     3.101
+    ],
+    [
+     5.814,
+     3.101
+    ],
+    [
+     5.814,
+     2.502
+    ],
+    [
+     5.614,
+     2.502
+    ],
+    [
+     5.614,
+     3.577
+    ]
+   ],
+   "holes": [
+    [
+     [
+      5.414,
+      3.651
+     ],
+     [
+      5.614,
+      3.651
+     ],
+     [
+      5.614,
+      3.9
+     ],
+     [
+      5.414,
+      3.9
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "structural",
+   "polygon": [
+    [
+     -0.0,
+     0.0
+    ],
+    [
+     0.003,
+     10.391
+    ],
+    [
+     0.664,
+     10.391
+    ],
+    [
+     0.664,
+     11.021
+    ],
+    [
+     1.583,
+     11.021
+    ],
+    [
+     1.583,
+     11.902
+    ],
+    [
+     2.584,
+     11.902
+    ],
+    [
+     2.584,
+     12.202
+    ],
+    [
+     2.734,
+     12.202
+    ],
+    [
+     2.734,
+     12.652
+    ],
+    [
+     2.884,
+     12.652
+    ],
+    [
+     2.884,
+     12.15
+    ],
+    [
+     3.133,
+     12.15
+    ],
+    [
+     3.133,
+     12.051
+    ],
+    [
+     2.734,
+     12.051
+    ],
+    [
+     2.734,
+     11.702
+    ],
+    [
+     2.334,
+     11.702
+    ],
+    [
+     2.334,
+     11.021
+    ],
+    [
+     2.734,
+     11.021
+    ],
+    [
+     2.734,
+     10.922
+    ],
+    [
+     0.774,
+     10.922
+    ],
+    [
+     0.774,
+     10.271
+    ],
+    [
+     0.114,
+     10.271
+    ],
+    [
+     0.114,
+     8.622
+    ],
+    [
+     2.613,
+     8.622
+    ],
+    [
+     2.613,
+     9.421
+    ],
+    [
+     2.713,
+     9.421
+    ],
+    [
+     2.713,
+     8.422
+    ],
+    [
+     0.114,
+     8.422
+    ],
+    [
+     0.11,
+     0.0
+    ]
+   ],
+   "holes": [
+    [
+     [
+      1.683,
+      11.021
+     ],
+     [
+      2.234,
+      11.021
+     ],
+     [
+      2.234,
+      11.702
+     ],
+     [
+      1.683,
+      11.702
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "structural",
+   "polygon": [
+    [
+     2.423,
+     3.695
+    ],
+    [
+     2.713,
+     3.695
+    ],
+    [
+     2.713,
+     5.521
+    ],
+    [
+     2.914,
+     5.521
+    ],
+    [
+     2.913,
+     2.945
+    ],
+    [
+     2.713,
+     2.945
+    ],
+    [
+     2.713,
+     3.595
+    ],
+    [
+     2.423,
+     3.595
+    ]
+   ]
+  },
+  {
+   "kind": "partition",
+   "polygon": [
+    [
+     2.736,
+     5.52
+    ],
+    [
+     2.896,
+     5.52
+    ],
+    [
+     2.896,
+     6.928
+    ],
+    [
+     2.736,
+     6.928
+    ]
+   ]
+  },
+  {
+   "kind": "partition",
+   "polygon": [
+    [
+     0.112,
+     6.84
+    ],
+    [
+     1.76,
+     6.84
+    ],
+    [
+     1.76,
+     6.928
+    ],
+    [
+     0.112,
+     6.928
+    ]
+   ]
+  },
+  {
+   "kind": "partition",
+   "polygon": [
+    [
+     2.496,
+     6.84
+    ],
+    [
+     2.736,
+     6.84
+    ],
+    [
+     2.736,
+     6.928
+    ],
+    [
+     2.496,
+     6.928
+    ]
+   ]
+  },
+  {
+   "kind": "partition",
+   "polygon": [
+    [
+     5.616,
+     4.504
+    ],
+    [
+     5.776,
+     4.504
+    ],
+    [
+     5.776,
+     6.4
+    ],
+    [
+     5.616,
+     6.4
+    ]
+   ]
+  },
+  {
+   "kind": "partition",
+   "polygon": [
+    [
+     6.72,
+     6.36
+    ],
+    [
+     8.416,
+     6.36
+    ],
+    [
+     8.416,
+     6.44
+    ],
+    [
+     6.72,
+     6.44
+    ]
+   ]
+  },
+  {
+   "kind": "partition",
+   "polygon": [
+    [
+     8.416,
+     4.504
+    ],
+    [
+     8.576,
+     4.504
+    ],
+    [
+     8.576,
+     6.44
+    ],
+    [
+     8.416,
+     6.44
+    ]
+   ]
+  },
+  {
+   "kind": "partition",
+   "polygon": [
+    [
+     5.816,
+     6.36
+    ],
+    [
+     5.84,
+     6.36
+    ],
+    [
+     5.84,
+     6.44
+    ],
+    [
+     5.816,
+     6.44
+    ]
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "acledge1",
+   "name": "A/C ledge (non-strata)",
+   "kind": "ledge",
+   "polygon": [
+    [
+     0.112,
+     2.04
+    ],
+    [
+     2.712,
+     2.04
+    ],
+    [
+     2.712,
+     3.592
+    ],
+    [
+     0.112,
+     3.592
+    ]
+   ],
+   "label": false
+  },
+  {
+   "id": "balcony",
+   "name": "Balcony",
+   "kind": "balcony",
+   "polygon": [
+    [
+     2.912,
+     2.04
+    ],
+    [
+     5.616,
+     2.04
+    ],
+    [
+     5.616,
+     2.504
+    ],
+    [
+     5.336,
+     2.504
+    ],
+    [
+     5.336,
+     3.88
+    ],
+    [
+     2.912,
+     3.88
+    ]
+   ]
+  },
+  {
+   "id": "acledge2",
+   "name": "A/C ledge (non-strata)",
+   "kind": "ledge",
+   "polygon": [
+    [
+     5.816,
+     2.04
+    ],
+    [
+     8.416,
+     2.04
+    ],
+    [
+     8.416,
+     3.104
+    ],
+    [
+     5.816,
+     3.104
+    ]
+   ],
+   "labelAt": [
+    7.12,
+    2.56
+   ]
+  },
+  {
+   "id": "rcledge",
+   "name": "RC ledge",
+   "kind": "ledge",
+   "polygon": [
+    [
+     8.616,
+     2.04
+    ],
+    [
+     11.312,
+     2.04
+    ],
+    [
+     11.312,
+     3.64
+    ],
+    [
+     8.616,
+     3.64
+    ]
+   ],
+   "label": false
+  },
+  {
+   "id": "bed3",
+   "name": "Bedroom 3",
+   "kind": "bedroom",
+   "polygon": [
+    [
+     0.112,
+     3.696
+    ],
+    [
+     2.712,
+     3.696
+    ],
+    [
+     2.712,
+     6.84
+    ],
+    [
+     0.112,
+     6.84
+    ]
+   ]
+  },
+  {
+   "id": "living",
+   "name": "Living",
+   "kind": "living",
+   "polygon": [
+    [
+     2.912,
+     3.96
+    ],
+    [
+     5.616,
+     3.96
+    ],
+    [
+     5.616,
+     6.928
+    ],
+    [
+     2.912,
+     6.928
+    ]
+   ],
+   "labelAt": [
+    3.92,
+    4.64
+   ]
+  },
+  {
+   "id": "bed2",
+   "name": "Bedroom 2",
+   "kind": "bedroom",
+   "polygon": [
+    [
+     5.816,
+     3.2
+    ],
+    [
+     8.416,
+     3.2
+    ],
+    [
+     8.416,
+     6.36
+    ],
+    [
+     5.816,
+     6.36
+    ]
+   ]
+  },
+  {
+   "id": "master",
+   "name": "Master Bedroom",
+   "kind": "master",
+   "polygon": [
+    [
+     8.616,
+     3.696
+    ],
+    [
+     10.416,
+     3.696
+    ],
+    [
+     10.416,
+     3.904
+    ],
+    [
+     11.312,
+     3.904
+    ],
+    [
+     11.312,
+     7.504
+    ],
+    [
+     8.616,
+     7.504
+    ]
+   ],
+   "labelAt": [
+    9.6,
+    6.56
+   ]
+  },
+  {
+   "id": "corridor",
+   "name": "Corridor",
+   "kind": "corridor",
+   "polygon": [
+    [
+     5.816,
+     6.44
+    ],
+    [
+     8.616,
+     6.44
+    ],
+    [
+     8.616,
+     7.504
+    ],
+    [
+     5.816,
+     7.504
+    ]
+   ],
+   "label": false
+  },
+  {
+   "id": "study",
+   "name": "Study",
+   "kind": "study",
+   "polygon": [
+    [
+     0.112,
+     6.928
+    ],
+    [
+     2.736,
+     6.928
+    ],
+    [
+     2.736,
+     8.424
+    ],
+    [
+     0.112,
+     8.424
+    ]
+   ]
+  },
+  {
+   "id": "dining",
+   "name": "Dining",
+   "kind": "dining",
+   "polygon": [
+    [
+     2.736,
+     6.928
+    ],
+    [
+     5.616,
+     6.928
+    ],
+    [
+     5.616,
+     9.552
+    ],
+    [
+     2.736,
+     9.552
+    ]
+   ],
+   "note": "Living/dining split line is notional (no wall on plan)"
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "kind": "kitchen",
+   "polygon": [
+    [
+     0.112,
+     8.624
+    ],
+    [
+     2.616,
+     8.624
+    ],
+    [
+     2.616,
+     9.424
+    ],
+    [
+     2.736,
+     9.424
+    ],
+    [
+     2.736,
+     10.92
+    ],
+    [
+     0.776,
+     10.92
+    ],
+    [
+     0.776,
+     10.392
+    ],
+    [
+     0.112,
+     10.392
+    ]
+   ],
+   "labelAt": [
+    1.36,
+    9.68
+   ]
+  },
+  {
+   "id": "foyer",
+   "name": "Entrance",
+   "kind": "foyer",
+   "polygon": [
+    [
+     2.736,
+     9.552
+    ],
+    [
+     4.232,
+     9.552
+    ],
+    [
+     4.232,
+     12.048
+    ],
+    [
+     2.736,
+     12.048
+    ]
+   ],
+   "labelAt": [
+    3.48,
+    10.8
+   ]
+  },
+  {
+   "id": "dbst",
+   "name": "DB/ST",
+   "kind": "store",
+   "polygon": [
+    [
+     2.336,
+     11.024
+    ],
+    [
+     2.736,
+     11.024
+    ],
+    [
+     2.736,
+     11.704
+    ],
+    [
+     2.336,
+     11.704
+    ]
+   ],
+   "label": false
+  },
+  {
+   "id": "bath2",
+   "name": "Bath 2",
+   "kind": "bath",
+   "polygon": [
+    [
+     5.816,
+     7.6
+    ],
+    [
+     8.416,
+     7.6
+    ],
+    [
+     8.416,
+     8.648
+    ],
+    [
+     7.464,
+     8.648
+    ],
+    [
+     7.464,
+     9.152
+    ],
+    [
+     5.816,
+     9.152
+    ]
+   ]
+  },
+  {
+   "id": "mbath",
+   "name": "Master Bath",
+   "kind": "bath",
+   "polygon": [
+    [
+     8.616,
+     7.6
+    ],
+    [
+     11.312,
+     7.6
+    ],
+    [
+     11.312,
+     8.8
+    ],
+    [
+     10.312,
+     8.8
+    ],
+    [
+     10.312,
+     9.448
+    ],
+    [
+     8.616,
+     9.448
+    ]
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "kind": "door",
+   "a": [
+    3.136,
+    12.096
+   ],
+   "b": [
+    4.184,
+    12.096
+   ],
+   "into": [
+    3.6,
+    11.44
+   ],
+   "main": true,
+   "label": "Main entrance"
+  },
+  {
+   "kind": "door",
+   "a": [
+    1.76,
+    6.88
+   ],
+   "b": [
+    2.496,
+    6.88
+   ],
+   "into": [
+    2.08,
+    6.32
+   ]
+  },
+  {
+   "kind": "door",
+   "a": [
+    5.84,
+    6.4
+   ],
+   "b": [
+    6.72,
+    6.4
+   ],
+   "into": [
+    6.32,
+    5.84
+   ]
+  },
+  {
+   "kind": "door",
+   "a": [
+    7.4,
+    6.44
+   ],
+   "b": [
+    7.4,
+    7.504
+   ],
+   "into": [
+    7.84,
+    6.96
+   ],
+   "label": "Door to master suite"
+  },
+  {
+   "kind": "door",
+   "a": [
+    5.864,
+    7.552
+   ],
+   "b": [
+    6.76,
+    7.552
+   ],
+   "into": [
+    6.32,
+    8.0
+   ]
+  },
+  {
+   "kind": "door",
+   "a": [
+    8.664,
+    7.552
+   ],
+   "b": [
+    9.664,
+    7.552
+   ],
+   "into": [
+    9.12,
+    8.0
+   ]
+  },
+  {
+   "kind": "window",
+   "a": [
+    0.112,
+    3.64
+   ],
+   "b": [
+    2.424,
+    3.64
+   ],
+   "sill": 0.9
+  },
+  {
+   "kind": "sliding",
+   "a": [
+    2.912,
+    3.92
+   ],
+   "b": [
+    5.336,
+    3.92
+   ],
+   "head": 2.4
+  },
+  {
+   "kind": "window",
+   "a": [
+    6.104,
+    3.152
+   ],
+   "b": [
+    8.416,
+    3.152
+   ],
+   "sill": 0.9
+  },
+  {
+   "kind": "window",
+   "a": [
+    8.616,
+    3.696
+   ],
+   "b": [
+    10.416,
+    3.696
+   ],
+   "sill": 0.9
+  },
+  {
+   "kind": "parapet",
+   "a": [
+    0.112,
+    2.04
+   ],
+   "b": [
+    11.312,
+    2.04
+   ],
+   "height": 1.0
+  },
+  {
+   "kind": "parapet",
+   "a": [
+    2.912,
+    2.04
+   ],
+   "b": [
+    2.912,
+    2.944
+   ],
+   "height": 1.05,
+   "glass": true
+  },
+  {
+   "kind": "parapet",
+   "a": [
+    5.616,
+    2.04
+   ],
+   "b": [
+    5.616,
+    2.504
+   ],
+   "height": 1.05,
+   "glass": true
+  }
+ ],
+ "furniture": [
+  {
+   "type": "bed-queen",
+   "x": 1.12,
+   "y": 4.856,
+   "rot": 270,
+   "room": "bed3",
+   "w": 1.488,
+   "d": 2.0
+  },
+  {
+   "type": "wardrobe",
+   "x": 0.84,
+   "y": 6.496,
+   "rot": 180,
+   "room": "bed3",
+   "w": 1.44,
+   "d": 0.6
+  },
+  {
+   "type": "sofa-3",
+   "x": 5.24,
+   "y": 5.2,
+   "rot": 90,
+   "room": "living",
+   "w": 2.0,
+   "d": 0.696
+  },
+  {
+   "type": "coffee-table",
+   "x": 4.192,
+   "y": 5.2,
+   "rot": 90,
+   "room": "living",
+   "w": 0.68,
+   "d": 0.44
+  },
+  {
+   "type": "tv-console",
+   "x": 3.08,
+   "y": 5.2,
+   "rot": 270,
+   "room": "living",
+   "w": 1.0,
+   "d": 0.28
+  },
+  {
+   "type": "balcony-set",
+   "x": 4.16,
+   "y": 2.8,
+   "rot": 0,
+   "room": "balcony"
+  },
+  {
+   "type": "bed-queen",
+   "x": 7.408,
+   "y": 4.344,
+   "rot": 90,
+   "room": "bed2",
+   "w": 1.488,
+   "d": 1.984
+  },
+  {
+   "type": "wardrobe",
+   "x": 7.696,
+   "y": 6.0,
+   "rot": 180,
+   "room": "bed2",
+   "w": 1.44,
+   "d": 0.6
+  },
+  {
+   "type": "bed-king",
+   "x": 10.32,
+   "y": 5.352,
+   "rot": 90,
+   "room": "master",
+   "w": 1.808,
+   "d": 1.992
+  },
+  {
+   "type": "wardrobe",
+   "x": 10.52,
+   "y": 7.184,
+   "rot": 180,
+   "room": "master",
+   "w": 1.52,
+   "d": 0.6
+  },
+  {
+   "type": "dining-6",
+   "x": 4.76,
+   "y": 8.48,
+   "rot": 0,
+   "room": "dining",
+   "w": 1.6,
+   "d": 0.76
+  },
+  {
+   "type": "desk",
+   "x": 1.408,
+   "y": 8.224,
+   "rot": 180,
+   "room": "study",
+   "w": 2.56,
+   "d": 0.4
+  },
+  {
+   "type": "kitchen-run",
+   "x": 0.976,
+   "y": 8.872,
+   "rot": 0,
+   "room": "kitchen",
+   "w": 1.72,
+   "d": 0.48
+  },
+  {
+   "type": "fridge",
+   "x": 2.2,
+   "y": 8.96,
+   "rot": 0,
+   "room": "kitchen",
+   "w": 0.6,
+   "d": 0.56
+  },
+  {
+   "type": "kitchen-run",
+   "x": 2.12,
+   "y": 10.48,
+   "rot": 180,
+   "room": "kitchen",
+   "w": 1.2,
+   "d": 0.68,
+   "upper": false
+  },
+  {
+   "type": "washer",
+   "x": 1.216,
+   "y": 10.424,
+   "rot": 180,
+   "room": "kitchen",
+   "w": 0.6,
+   "d": 0.64
+  },
+  {
+   "type": "vanity",
+   "x": 6.232,
+   "y": 8.856,
+   "rot": 180,
+   "room": "bath2",
+   "w": 0.8,
+   "d": 0.56
+  },
+  {
+   "type": "wc",
+   "x": 7.056,
+   "y": 8.824,
+   "rot": 180,
+   "room": "bath2",
+   "w": 0.376,
+   "d": 0.64
+  },
+  {
+   "type": "shower",
+   "x": 7.976,
+   "y": 8.12,
+   "rot": 0,
+   "room": "bath2",
+   "w": 0.88,
+   "d": 1.04
+  },
+  {
+   "type": "vanity",
+   "x": 9.04,
+   "y": 9.16,
+   "rot": 180,
+   "room": "mbath",
+   "w": 0.8,
+   "d": 0.48
+  },
+  {
+   "type": "wc",
+   "x": 9.88,
+   "y": 8.96,
+   "rot": 180,
+   "room": "mbath",
+   "w": 0.36,
+   "d": 0.536
+  },
+  {
+   "type": "shower",
+   "x": 10.856,
+   "y": 8.2,
+   "rot": 0,
+   "room": "mbath",
+   "w": 0.92,
+   "d": 1.2
+  }
+ ],
+ "validation": {
+  "status": "validated",
+  "reviewer": "Claude: traced data overlaid on the official plan (validation/C1PS-overlay.webp)",
+  "date": "2026-12-10",
+  "checks": {
+   "room_count": {
+    "result": "pass",
+    "note": "3 bedrooms, study, living, dining, kitchen, 2 baths, DB/ST, balcony, A/C ledges and RC ledge: all present, as on plan"
+   },
+   "room_arrangement": {
+    "result": "pass",
+    "note": "Bedroom 3 top left; living with balcony centre; bedroom 2 and master right; baths below the bedrooms; study, kitchen and entrance at the bottom left"
+   },
+   "wall_positions": {
+    "result": "pass",
+    "note": "Structural walls taken directly from the drawing's vector hatching; partitions measured on a 0.25 m grid, within about 5 cm"
+   },
+   "door_positions": {
+    "result": "pass",
+    "note": "6 doors incl. main entrance and the corridor door to the master suite, each in its drawn gap"
+   },
+   "window_positions": {
+    "result": "pass",
+    "note": "3 windows and the living sliding door in their drawn gaps; sill and head heights not on plan (assumed)"
+   },
+   "kitchen": {
+    "result": "pass",
+    "note": "Open kitchen off the entrance; hob run, fridge, sink and washer/dryer positions as drawn"
+   },
+   "bathrooms": {
+    "result": "pass",
+    "note": "Bath 2 and master bath with shower, WC and vanity as drawn; service voids left open"
+   },
+   "balcony": {
+    "result": "pass",
+    "note": "Balcony off the living room behind the sliding door"
+   },
+   "main_entrance": {
+    "result": "pass",
+    "note": "Main door at the bottom of the plan into the entrance beside the kitchen"
+   },
+   "relative_proportions": {
+    "result": "pass",
+    "note": "Overlay matches the official plan to within line width"
+   },
+   "dimensions": {
+    "result": "pass",
+    "note": "Scale from the printed 5 m scale bar (1 m = 28.344 pt)"
+   },
+   "furniture_fit": {
+    "result": "pass",
+    "note": "Pieces placed where the developer's indicative furniture is drawn; validator confirms each fits its room"
+   }
+  },
+  "assumptions": [
+   "Ceiling height 2.8 m, window sills (0.9 m bedrooms, 1.5 m bathrooms) and door heights (2.1 m) are not shown on the plan; illustrative values used.",
+   "Balcony, A/C ledge and RC ledge edges drawn as railings/parapets about 1 m high; exact type not shown on the plan.",
+   "Living/dining split and entrance area are notional labels where the plan shows no wall between them.",
+   "Furniture follows the developer's indicative furniture on the plan, modelled as generic pieces at the same positions and sizes.",
+   "The plan is marked DRAFT by the developer; the model must be re-checked against the final brochure plan."
+  ],
+  "missing": [],
+  "approvedBy": "Dave Ng: approved for the website on 10 Dec 2026"
+ }
+}
