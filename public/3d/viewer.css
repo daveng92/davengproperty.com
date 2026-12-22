@@ -1,0 +1,20 @@
+/* Floor plan 3D viewer: labels and controls. Colours come from the host page's CSS variables. */
+.fpv-stage{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,#ffffff 0%,#f1eee8 70%,#e8e3da 100%);touch-action:none;-webkit-user-select:none;user-select:none}
+.fpv-stage>canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+.fpv-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fpv-label{position:absolute;left:0;top:0;white-space:nowrap;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.86);color:#1d2330;font:600 11px/1.35 Inter,system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 1px 3px rgba(10,16,27,.18);will-change:transform}
+.fpv-label.is-on{background:#0a101b;color:#e6be5a}
+@media (max-width:480px){.fpv-label{font-size:10px;padding:1px 6px}}
+.fpv-labels.rooms-hover .fpv-label{opacity:0;margin-top:-26px;transition:opacity .15s;box-shadow:0 2px 8px rgba(10,16,27,.25)}
+.fpv-labels.rooms-hover .fpv-label.is-hover,.fpv-labels.rooms-hover .fpv-label.is-on,.fpv-labels.rooms-hover.show-all .fpv-label{opacity:1}
+.fpv-labels.rooms-hover.show-all .fpv-label{margin-top:0}
+.fpv-stage.is-walk{background:linear-gradient(#8fc3e6 0%,#d9ecf6 48%,#b9c9a6 52%,#8ea77f 100%)}
+.fpv-label.site-block{background:#fff;color:#2a1b13}
+.fpv-label.site-cmp{background:#2a1b13;color:#fff;font-size:13px;padding:3px 10px}.fpv-label.site-cmp.cmp-e{background:#0d7c85}.fpv-label.site-cmp.cmp-w{background:#a85a08}
+.fpv-label.site-sun{background:#ffd76a;color:#2a1b13;font-size:13px;padding:3px 10px}.fpv-label.site-sun.pm{background:#f6ad4b}
+@media(max-width:620px){.fpv-label.site-cmp,.fpv-label.site-sun{font-size:12px;padding:2px 7px}}
+.fpv-label.site-name{background:#2a1b13;color:#fff;font:400 19px/1.2 Marcellus,serif;padding:6px 14px;border-radius:2px}
+.fpv-label.site-place{background:#fff;color:#2a1b13;font-size:12.5px}.fpv-label.site-road{background:#ffffffb3;color:#4a3c32;font-weight:500;box-shadow:none}
+.fpv-label.site-gate{background:#c2410c;color:#fff;font-size:13px;padding:4px 11px}.fpv-label.site-fac{background:#e3f4f4;color:#07474d;font-size:12.5px}
+.fpv-label.site-block{background:#ffffffd9;font-size:11.5px}
+@media(max-width:620px){.fpv-label.site-name{font-size:15px;padding:4px 10px}.fpv-label.site-place,.fpv-label.site-gate{font-size:11.5px;padding:2px 7px}}

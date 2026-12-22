@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://linktownhougang.com/sitemap.xml

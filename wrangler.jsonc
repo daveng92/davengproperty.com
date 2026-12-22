@@ -1,0 +1,10 @@
+{
+  // Linktown Residence microsite. A push to site/linktownhougang redeploys it.
+  "name": "linktownhougang",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./public", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "routes": [
+    { "pattern": "linktownhougang.com", "custom_domain": true },
+    { "pattern": "www.linktownhougang.com", "custom_domain": true }
+  ]
+}
