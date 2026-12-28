@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import html
+import os
 
 # SVG icons mapped by name
 ICONS = {
@@ -25,6 +26,12 @@ ICONS = {
     "building": '<path d="M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16"/>',
     "key": '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.78 7.78 5.5 5.5 0 017.78-7.78zM15.5 7.5l3 3L22 7l-3-3"/>',
 }
+
+
+def _light(image_file):
+    """Use the smaller .webp copy of a picture when the repo has one."""
+    webp = os.path.splitext(image_file)[0] + ".webp"
+    return webp if os.path.exists(os.path.join("images", webp)) else image_file
 
 
 def extract_existing_images(html_content, container_id):
@@ -109,7 +116,7 @@ def build_news_card(article, existing_image=None, news_source_images=None):
     bg_style = article['gradient']
     if image_file:
         # Use downloaded image file from images/ directory
-        bg_style = f"url('images/{image_file}') center/cover no-repeat"
+        bg_style = f"url('images/{_light(image_file)}') center/cover no-repeat"
     elif existing_image:
         # Existing Pillow-generated thumbnail — use it as background
         bg_style = f"url('{existing_image}') center/cover no-repeat"
@@ -150,7 +157,7 @@ def build_listing_card(listing, existing_image=None):
     image = listing.get("image", "")
     if image_file:
         # Use downloaded image file from images/ directory
-        img_style = f"background:url('images/{image_file}') center/cover no-repeat"
+        img_style = f"background:url('images/{_light(image_file)}') center/cover no-repeat"
     elif image and image.startswith("data:image"):
         img_style = f"background:url('{image}') center/cover no-repeat"
     elif existing_image:
@@ -160,17 +167,20 @@ def build_listing_card(listing, existing_image=None):
         # Fallback gradient if no image anywhere
         img_style = "background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)"
 
+    # Optional caption on the picture, e.g. "Virtually staged with AI"
+    note = f'<span class="lnote">{html.escape(listing["note"])}</span>' if listing.get("note") else ""
+
     return f'''<a href="{listing['url']}" target="_blank" rel="noopener noreferrer" class="listing-card-link" style="text-decoration:none;color:inherit;display:block;border-radius:16px;overflow:hidden;background:var(--card-bg);border:1px solid var(--card-border);transition:transform .2s,box-shadow .2s;cursor:pointer">
   <div style="height:220px;{img_style};position:relative">
     <span style="position:absolute;top:12px;left:12px;background:var(--gold-400);color:#1a1a2e;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px">{html.escape(listing['type'])}</span>
-    <span style="position:absolute;top:12px;right:12px;background:rgba(34,197,94,.9);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px">Available</span>
+    <span style="position:absolute;top:12px;right:12px;background:rgba(34,197,94,.9);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px">Available</span>{note}
   </div>
   <div style="padding:20px">
     <div style="font-size:20px;font-weight:700;color:var(--gold-400);margin-bottom:4px">{html.escape(listing['price'])}</div>
-    <h4 style="font-family:'Playfair Display',serif;font-size:17px;margin:0 0 6px">{html.escape(listing['title'])}</h4>
+    <h4 style="font-family:Marcellus,Georgia,serif;font-size:17px;margin:0 0 6px">{html.escape(listing['title'])}</h4>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">{html.escape(listing['address'])}</div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-muted)">
-      <span>{html.escape(str(listing['type']))}</span><span>{html.escape(str(listing['sqft']))} sqft</span><span>{html.escape(str(listing['bedrooms']))} Bed &middot; {html.escape(str(listing['bathrooms']))} Bath</span>
+      <span>{html.escape(str(listing['type']))}</span><span>{html.escape(str(listing['sqft']))} sqft</span><span>{html.escape(listing.get('beds_label') or str(listing['bedrooms']) + ' Bed')} &middot; {html.escape(str(listing['bathrooms']))} Bath</span>
     </div>
   </div>
 </a>'''
@@ -190,10 +200,10 @@ def build_listings_section(listings, existing_images=None):
 </div>'''
 
     cta = '''<div class="cta-banner" style="padding:40px;background:linear-gradient(135deg,var(--navy-900),var(--navy-800));border-radius:16px;text-align:center;margin:32px 0">
-          <h3 style="color:#fff;font-size:22px;font-family:'Playfair Display',serif;margin-bottom:8px">Looking for Something Else?</h3>
+          <h3 style="color:#fff;font-size:22px;font-family:Marcellus,Georgia,serif;margin-bottom:8px">Looking for Something Else?</h3>
           <p style="color:rgba(255,255,255,.7);font-size:14px;margin-bottom:24px">I can help you find the perfect property. Browse my full portfolio or reach out directly.</p>
           <div class="btn-row" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <a href="https://www.propertyguru.com.sg/agent/dave-ng-16335961" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="text-decoration:none">View All on PropertyGuru</a>
+            <a href="https://www.propertyguru.com.sg/property-for-sale?agent_id=16335961" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="text-decoration:none">View All on PropertyGuru</a>
             <a href="https://wa.me/6583705070?text=Hi%20Dave%2C%20I%27m%20looking%20for%20a%20property.%20Can%20you%20help?" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="text-decoration:none">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492l4.625-1.476A11.929 11.929 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818c-2.168 0-4.19-.587-5.932-1.608l-.425-.253-2.74.875.867-2.665-.277-.44A9.77 9.77 0 012.182 12c0-5.418 4.4-9.818 9.818-9.818S21.818 6.582 21.818 12s-4.4 9.818-9.818 9.818z"/></svg>
               WhatsApp Me
@@ -258,14 +268,17 @@ def update_html(html_content, data):
     if news_source_images:
         print(f"  News source images: {len(news_source_images)} sources")
 
-    # Update news section
-    if "news" in data and data["news"]:
+    # Update news section, if the site has one
+    if "news" in data and data["news"] and 'id="news-container"' in html_content:
         news_html = build_news_section(data["news"], existing_news_images, news_source_images)
         html_content = replace_container(html_content, "news-container", news_html)
         print(f"  News: {len(data['news'])} articles")
 
-    # Update listings section
-    if "listings" in data and data["listings"]:
+    # Update listings section, unless the page already holds a newer list
+    have = re.search(r'id="listings-container" data-updated="([^"]*)"', html_content)
+    if have and str(data.get("updated", ""))[:10] <= have.group(1):
+        print(f"  Listings: kept, the page's list ({have.group(1)}) is newer")
+    elif "listings" in data and data["listings"]:
         listings_html = build_listings_section(data["listings"], existing_listing_images)
         html_content = replace_container(html_content, "listings-container", listings_html)
         has_file_images = sum(1 for l in data["listings"] if l.get("image_file", ""))
