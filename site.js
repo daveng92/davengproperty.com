@@ -1,6 +1,6 @@
 // Home skyline, new-launch map and filters, contact form. Plays prepared media only; no keys, no generation calls.
 {
-const $=i=>document.getElementById(i),A='explorer/',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),A='',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const C=$('pg-skyline'),pins=[...document.querySelectorAll('.pin')];
 const atHome=()=>!document.querySelector('[id^="pg-"]:target:not(#pg-skyline,#pg-about)');
 
@@ -119,11 +119,11 @@ addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;cons
  pt.set(e.pointerId,n)});
 for(const x of['pointerup','pointercancel'])addEventListener(x,e=>{pt.delete(e.pointerId);if(!pt.size)mp.classList.remove('drag')});
 mp.addEventListener('dblclick',e=>{if(e.target.closest('.tw,#zoom'))return;step(1.9)});
-const start=()=>{started=1;const bg=land.querySelector('img');bg.src=bg.dataset.src;fetch(A+'map/buildings.json').then(r=>r.json()).then(d=>{
+const start=()=>{started=1;const bg=land.querySelector('img');bg.src=bg.dataset.src;fetch(A+'buildings.json').then(r=>r.json()).then(d=>{
  land.style.width=MW+'px';land.style.height=MH+'px';
  for(const k of Object.keys(d).sort((a,b)=>d[a].tight[3]-d[b].tight[3])){if(!L.some(p=>p.k===k))continue;const{box:b,tight:t}=d[k],e=document.createElement('button'),w=t[2]-t[0],h=t[3]-t[1],P=v=>v*100+'%';e.className='tw';e.dataset.t=k;
   Object.assign(e.style,{left:P(t[0]),top:P(t[1]),width:P(w),height:P(h)});
-  const i=new Image;i.src=A+`map/${k}.webp`;i.alt='';i.draggable=false;Object.assign(i.style,{left:P((b[0]-t[0])/w),top:P((b[1]-t[1])/h),width:P((b[2]-b[0])/w),height:P((b[3]-b[1])/h)});e.append(i);land.append(e);
+  const i=new Image;i.src=A+`${k}.webp`;i.alt='';i.draggable=false;Object.assign(i.style,{left:P((b[0]-t[0])/w),top:P((b[1]-t[1])/h),width:P((b[2]-b[0])/w),height:P((b[3]-b[1])/h)});e.append(i);land.append(e);
   const n=document.createElement('div');n.className='nm';const dt=document.createElement('button');dt.className='dot';dt.tabIndex=-1;dt.setAttribute('aria-hidden','true');$('names').append(dt,n);const o={k,e,n,o:dt,cx:(t[0]+t[2])/2,cy:(t[1]+t[3])/2,top:t[1],vis:true};tw.push(o);
   const hot=v=>()=>n.classList.toggle('hot',v);e.onpointerenter=hot(true);e.onpointerleave=hot(false);e.onfocus=hot(true);e.onblur=hot(false);
   dt.onpointerenter=e.onpointerenter;dt.onpointerleave=e.onpointerleave;dt.onclick=()=>e.onclick();

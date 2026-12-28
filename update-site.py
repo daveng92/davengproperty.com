@@ -29,9 +29,12 @@ ICONS = {
 
 
 def _light(image_file):
-    """Use the smaller .webp copy of a picture when the repo has one."""
+    """Path of a picture: the lighter .webp when there is one, in images/ or beside the page."""
     webp = os.path.splitext(image_file)[0] + ".webp"
-    return webp if os.path.exists(os.path.join("images", webp)) else image_file
+    for path in (os.path.join("images", webp), webp, os.path.join("images", image_file), image_file):
+        if os.path.exists(path):
+            return path
+    return "images/" + image_file
 
 
 def extract_existing_images(html_content, container_id):
@@ -116,7 +119,7 @@ def build_news_card(article, existing_image=None, news_source_images=None):
     bg_style = article['gradient']
     if image_file:
         # Use downloaded image file from images/ directory
-        bg_style = f"url('images/{_light(image_file)}') center/cover no-repeat"
+        bg_style = f"url('{_light(image_file)}') center/cover no-repeat"
     elif existing_image:
         # Existing Pillow-generated thumbnail — use it as background
         bg_style = f"url('{existing_image}') center/cover no-repeat"
@@ -157,7 +160,7 @@ def build_listing_card(listing, existing_image=None):
     image = listing.get("image", "")
     if image_file:
         # Use downloaded image file from images/ directory
-        img_style = f"background:url('images/{_light(image_file)}') center/cover no-repeat"
+        img_style = f"background:url('{_light(image_file)}') center/cover no-repeat"
     elif image and image.startswith("data:image"):
         img_style = f"background:url('{image}') center/cover no-repeat"
     elif existing_image:
